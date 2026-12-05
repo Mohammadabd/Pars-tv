@@ -53,10 +53,10 @@
     padding:11px 12px;border-radius:10px;color:var(--ink-dim);
     font-weight:600;font-size:.95rem;border:2px solid transparent;
   }
-  .side-item .fa{margin-left:auto;font-size:.85rem;color:var(--ink-faint);font-weight:500}
+  .side-item .sec{margin-inline-start:auto;font-size:.85rem;color:var(--ink-faint);font-weight:500}
   .side-item svg{flex:0 0 20px}
   .side-item.active{background:var(--panel2);color:var(--ink)}
-  .side-item.active .fa{color:var(--gold-soft)}
+  .side-item.active .sec{color:var(--gold-soft)}
   .side-item.tv-focus{border-color:var(--focus);background:var(--panel2);color:var(--ink)}
   .side-foot{margin-top:auto;padding:12px;font-size:.72rem;color:var(--ink-faint);line-height:1.55;border-top:1px solid var(--line)}
   .side-foot b{color:var(--ink-dim)}
@@ -97,8 +97,8 @@
   .row-block{margin-top:34px}
   .row-head{display:flex;align-items:baseline;gap:14px;padding:0 48px;margin-bottom:14px}
   .row-head h2{font-size:clamp(1.15rem,1.8vw,1.5rem);margin:0;font-weight:800}
-  .row-head .fa{font-size:1.05rem;color:var(--gold-soft);font-weight:700}
-  .row-head .count{margin-left:auto;color:var(--ink-faint);font-size:.8rem;font-weight:600}
+  .row-head .alt{font-size:1.05rem;color:var(--gold-soft);font-weight:700}
+  .row-head .count{margin-inline-start:auto;color:var(--ink-faint);font-size:.8rem;font-weight:600}
   .rail{
     display:flex;gap:16px;overflow-x:auto;padding:10px 48px 18px;
     scroll-snap-type:x proximity;scrollbar-width:none;
@@ -132,7 +132,7 @@
   /* ---------- Search / My List ---------- */
   .page-head{padding:38px 48px 6px}
   .page-head h1{font-size:clamp(1.7rem,3vw,2.4rem);margin:0 0 4px;font-weight:800}
-  .page-head .fa{color:var(--gold-soft);font-size:1.25rem;font-weight:700}
+  .page-head .sec{color:var(--gold-soft);font-size:1.25rem;font-weight:700}
   .page-head p{color:var(--ink-dim);margin:8px 0 0;max-width:62ch;line-height:1.6}
   .search-bar{padding:20px 48px 4px;display:flex;gap:12px;flex-wrap:wrap}
   .search-bar input{
@@ -202,7 +202,7 @@
   .ctl-btn.tv-focus{border-color:var(--focus);background:rgba(255,255,255,.12)}
   .ctl-btn svg{flex:0 0 auto}
   #vol{width:110px}
-  .stream-note{font-size:.78rem;color:var(--ink-faint);margin-left:auto}
+  .stream-note{font-size:.78rem;color:var(--ink-faint);margin-inline-start:auto}
   .player-msg{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:7;background:rgba(10,13,19,.88);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-size:.9rem;display:none;max-width:88vw;text-align:center}
   .spin{width:54px;height:54px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:sp 0.9s linear infinite;position:absolute}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -238,6 +238,63 @@
   .player-view.live .live-badge{display:inline-flex}
   .player-view.live .seek-row{visibility:hidden}
   .live-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s ease-in-out infinite}
+
+  /* ---------- Language toggle / RTL ---------- */
+  .lang-toggle{display:flex;margin:10px 8px 2px;border:2px solid var(--line);border-radius:999px;overflow:hidden;flex:0 0 auto}
+  .lang-toggle button{flex:1;padding:8px 14px;min-height:40px;font-weight:800;font-size:.85rem;color:var(--ink-dim)}
+  .lang-toggle button.active{background:var(--gold);color:#171106}
+  .lang-toggle button.tv-focus{outline:3px solid var(--focus);outline-offset:-3px}
+  body.lang-fa{font-family:"Vazirmatn","Manrope",sans-serif}
+  body.lang-fa .sec{display:none}
+  [dir="rtl"] .sidebar{border-right:0;border-left:1px solid var(--line)}
+  [dir="rtl"] .side-item{text-align:right}
+  [dir="rtl"] .back-btn{left:auto;right:26px}
+  [dir="rtl"] .hero::after{background:linear-gradient(270deg,rgba(7,9,13,.92) 0%,rgba(7,9,13,.55) 46%,rgba(7,9,13,.05) 78%),linear-gradient(0deg,var(--bg) 2%,transparent 42%)}
+  [dir="rtl"] .detail-hero::after{background:linear-gradient(270deg,rgba(7,9,13,.94),rgba(7,9,13,.45) 60%,transparent),linear-gradient(0deg,var(--bg) 3%,transparent 45%)}
+  [dir="rtl"] .sources ul{padding-left:0;padding-right:20px}
+
+  /* ---------- Favorites / signal badges ---------- */
+  .chan-star{
+    position:absolute;top:7px;right:7px;z-index:2;width:32px;height:32px;border-radius:50%;
+    background:rgba(5,7,11,.72);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:1rem;line-height:1;
+  }
+  .chan-star.on{color:var(--gold)}
+  .sig-badge{
+    position:absolute;bottom:9px;left:9px;background:rgba(60,32,8,.9);color:#f5cf7d;
+    font-size:.66rem;font-weight:800;letter-spacing:.03em;border-radius:6px;padding:3px 8px;
+    border:1px solid rgba(245,207,125,.45);
+  }
+  .poster .fav-dot{cursor:pointer}
+
+  /* ---------- Player healing / surfing ---------- */
+  .surf-btn{display:none!important}
+  .player-view.live .surf-btn{display:inline-flex!important}
+  .reconnect{
+    position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;background:rgba(0,0,0,.45);pointer-events:none;
+  }
+  .reconnect.on{display:flex}
+  .reconnect .spin{position:static}
+  .reconnect-text{font-weight:800;font-size:1.05rem;background:rgba(10,13,19,.88);padding:9px 18px;border-radius:10px;border:1px solid var(--line)}
+  .chan-overlay{
+    position:absolute;top:84px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:6;text-align:center;
+    background:rgba(10,13,19,.85);border:1px solid var(--line);border-radius:12px;padding:12px 26px;
+    opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none;max-width:88vw;
+  }
+  .chan-overlay.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .chan-overlay .co-name{font-weight:800;font-size:1.25rem}
+  .chan-overlay .co-fa{color:var(--gold-soft);font-weight:700}
+  .chan-overlay .co-sub{color:var(--ink-dim);font-size:.8rem;font-weight:600;margin-top:2px}
+  .fail-box{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;
+    background:rgba(10,13,19,.95);border:1px solid var(--line);border-radius:14px;padding:24px 26px;
+    max-width:min(520px,92vw);text-align:center;display:none;
+  }
+  .fail-box.on{display:block}
+  .fail-box .fail-msg{font-size:1rem;line-height:1.6;margin-bottom:16px}
+  .fail-box .fail-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .fail-box .fail-count{margin-top:12px;color:var(--ink-faint);font-size:.82rem;min-height:1em}
 
   /* ---------- Sources ---------- */
   .sources{margin:56px 48px 0;border-top:1px solid var(--line);padding-top:26px;color:var(--ink-dim);line-height:1.7;font-size:.92rem;max-width:900px}
@@ -286,28 +343,32 @@
     <div class="brand">
       <div class="brand-fa" lang="fa" dir="rtl">تلویزیون پارس</div>
       <div class="brand-en">Pars TV</div>
-      <div class="brand-sub">Persian streaming — demo build</div>
+      <div class="brand-sub" data-en="Persian streaming — demo build" data-fa="پخش فارسی — نسخه‌ی نمایشی">Persian streaming — demo build</div>
     </div>
-    <div class="side-label">Browse · مرور</div>
+    <div class="lang-toggle" role="group" aria-label="Language / زبان">
+      <button id="langEn" data-nav class="active" aria-label="English">EN</button>
+      <button id="langFa" data-nav class="fa" aria-label="فارسی">فارسی</button>
+    </div>
+    <div class="side-label" data-en="Browse" data-fa="مرور">Browse · مرور</div>
     <button class="side-item active" data-nav data-view-link="home">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
-      Home <span class="fa" lang="fa" dir="rtl">خانه</span>
+      <span class="lbl" data-en="Home" data-fa="خانه">Home</span> <span class="fa sec" lang="fa" dir="rtl">خانه</span>
     </button>
     <button class="side-item" data-nav data-view-link="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-      Search <span class="fa" lang="fa" dir="rtl">جستجو</span>
+      <span class="lbl" data-en="Search" data-fa="جستجو">Search</span> <span class="fa sec" lang="fa" dir="rtl">جستجو</span>
     </button>
     <button class="side-item" data-nav data-view-link="mylist">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-      My List <span class="fa" lang="fa" dir="rtl">فهرست من</span>
+      <span class="lbl" data-en="My List" data-fa="فهرست من">My List</span> <span class="fa sec" lang="fa" dir="rtl">فهرست من</span>
     </button>
     <button class="side-item" data-nav data-view-link="live">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
-      Live TV <span class="fa" lang="fa" dir="rtl">پخش زنده</span>
+      <span class="lbl" data-en="Live TV" data-fa="پخش زنده">Live TV</span> <span class="fa sec" lang="fa" dir="rtl">پخش زنده</span>
     </button>
-    <div class="side-label">Categories · دسته‌بندی‌ها</div>
+    <div class="side-label" data-en="Categories" data-fa="دسته‌بندی‌ها">Categories · دسته‌بندی‌ها</div>
     <div id="sideCats"></div>
-    <div class="side-foot">
+    <div class="side-foot" id="sideFoot">
       <b>Open sources only.</b> Live channels come from the public iptv-org playlists; classic films from the Internet Archive. On-demand sample titles use free public test streams.
     </div>
   </nav>
@@ -332,15 +393,15 @@
     <!-- SEARCH -->
     <section class="view" id="view-search">
       <div class="page-head">
-        <h1>Search <span class="fa" lang="fa" dir="rtl">جستجو</span></h1>
-        <p>Search by English title, transliteration, Persian title, or category. Try “Tehran”, “تهران”, “Seoul” or “cocina”.</p>
+        <h1><span data-en="Search" data-fa="جستجو">Search</span> <span class="fa sec" lang="fa" dir="rtl">جستجو</span></h1>
+        <p data-en="Search by English title, transliteration, Persian title, or category. Try “Tehran”, “تهران”, “Seoul” or “cocina”." data-fa="با عنوان انگلیسی، آوانگاری، عنوان فارسی یا دسته‌بندی جستجو کنید. «تهران»، Tehran، Seoul یا cocina را امتحان کنید.">Search by English title, transliteration, Persian title, or category. Try “Tehran”, “تهران”, “Seoul” or “cocina”.</p>
       </div>
       <div class="search-bar">
         <input id="searchInput" type="search" placeholder="Search titles… / جستجوی عنوان" aria-label="Search titles" data-nav />
       </div>
       <div class="chip-row" id="searchChips"></div>
       <div class="grid" id="searchGrid"></div>
-      <div class="row-head" id="searchChanHead" style="display:none;margin-top:10px"><h2>Live channels</h2><span class="fa" lang="fa" dir="rtl">کانال‌های زنده</span></div>
+      <div class="row-head" id="searchChanHead" style="display:none;margin-top:10px"><h2><span data-en="Live channels" data-fa="کانال‌های زنده">Live channels</span></h2><span class="alt fa sec" lang="fa" dir="rtl">کانال‌های زنده</span></div>
       <div class="grid" id="searchChans"></div>
       <div class="empty" id="searchEmpty" style="display:none">No titles match that search yet. <span class="fa" lang="fa" dir="rtl">عنوانی پیدا نشد.</span></div>
     </section>
@@ -348,8 +409,8 @@
     <!-- LIVE TV -->
     <section class="view" id="view-live">
       <div class="page-head">
-        <h1>Live TV <span class="fa" lang="fa" dir="rtl">پخش زنده</span></h1>
-        <p>Free-to-air channels streamed from the open iptv-org playlists — Persian, Afghan, Turkish, Arabic and world channels. Pick a channel and it plays right away.</p>
+        <h1><span data-en="Live TV" data-fa="پخش زنده">Live TV</span> <span class="fa sec" lang="fa" dir="rtl">پخش زنده</span></h1>
+        <p data-en="Free-to-air channels streamed from the open iptv-org playlists — Persian, Afghan, Turkish, Arabic and world channels. Pick a channel and it plays right away. While watching, use the ↑ ↓ keys or the Prev / Next buttons to surf channels in the same group." data-fa="کانال‌های رایگان از فهرست‌های عمومی iptv-org — فارسی، افغان، ترکی، عربی و جهانی. یک کانال را انتخاب کنید تا بلافاصله پخش شود. هنگام تماشا با کلیدهای ↑ ↓ یا دکمه‌های قبلی / بعدی بین کانال‌های همان گروه جابه‌جا شوید.">Free-to-air channels streamed from the open iptv-org playlists — Persian, Afghan, Turkish, Arabic and world channels. Pick a channel and it plays right away. While watching, use the ↑ ↓ keys or the Prev / Next buttons to surf channels in the same group.</p>
       </div>
       <div class="chip-row" id="liveChips"></div>
       <div id="liveGroups"></div>
@@ -358,10 +419,12 @@
     <!-- MY LIST -->
     <section class="view" id="view-mylist">
       <div class="page-head">
-        <h1>My List <span class="fa" lang="fa" dir="rtl">فهرست من</span></h1>
-        <p>Titles you save with the + button live here for this session, ready to play.</p>
+        <h1><span data-en="My List" data-fa="فهرست من">My List</span> <span class="fa sec" lang="fa" dir="rtl">فهرست من</span></h1>
+        <p data-en="Titles you save with the + button and channels you star live here for this session, ready to play." data-fa="عنوان‌هایی که با دکمه‌ی + ذخیره می‌کنید و کانال‌هایی که ستاره می‌زنید، این‌جا برای این نشست آماده‌ی پخش هستند.">Titles you save with the + button and channels you star live here for this session, ready to play.</p>
       </div>
       <div class="grid" id="listGrid"></div>
+      <div class="row-head" id="favChanHead" style="display:none;margin-top:30px"></div>
+      <div class="grid" id="favChanGrid"></div>
       <div class="empty" id="listEmpty">Nothing saved yet. Browse the rows on Home and press <b>+ My List</b> on any title.<br /><span class="fa" lang="fa" dir="rtl">هنوز چیزی ذخیره نکرده‌اید.</span></div>
     </section>
 
@@ -378,7 +441,7 @@
   <div class="player-top">
     <button class="ctl-btn" id="btnBack" data-nav aria-label="Back">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>
-      Back
+      <span data-en="Back" data-fa="بازگشت">Back</span>
     </button>
     <div>
       <div class="p-title" id="pTitle">—</div>
@@ -394,8 +457,25 @@
         <svg id="bigPlayIcon" width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
       </span>
     </button>
+    <div class="reconnect" id="reconnect">
+      <div class="spin"></div>
+      <div class="reconnect-text" id="reconnectText">Reconnecting…</div>
+    </div>
+    <div class="chan-overlay" id="chanOverlay">
+      <div class="co-name" id="coName"></div>
+      <div class="co-fa fa" id="coFa" lang="fa" dir="rtl"></div>
+      <div class="co-sub" id="coSub"></div>
+    </div>
   </div>
   <div class="player-msg" id="playerMsg"></div>
+  <div class="fail-box" id="failBox">
+    <div class="fail-msg" id="failMsg"></div>
+    <div class="fail-actions">
+      <button class="btn btn-gold" id="btnFailNext" data-nav></button>
+      <button class="btn btn-ghost" id="btnRetryChan" data-nav>Keep trying this channel</button>
+    </div>
+    <div class="fail-count" id="failCount"></div>
+  </div>
   <div class="controls">
     <div class="seek-row">
       <span class="t" id="tCur">0:00</span>
@@ -403,6 +483,14 @@
       <span class="t" id="tDur">0:00</span>
     </div>
     <div class="ctl-row">
+      <button class="ctl-btn surf-btn" id="btnSurfPrev" data-nav aria-label="Previous channel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M11 5l-7 7 7 7M20 5l-7 7 7 7"/></svg>
+        <span data-en="Prev" data-fa="قبلی">Prev</span>
+      </button>
+      <button class="ctl-btn surf-btn" id="btnSurfNext" data-nav aria-label="Next channel">
+        <span data-en="Next" data-fa="بعدی">Next</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 5l7 7-7 7M4 5l7 7-7 7"/></svg>
+      </button>
       <button class="ctl-btn" id="btnPlay" data-nav>
         <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
         <span id="playLabel">Play</span>
@@ -420,16 +508,17 @@
         <span id="muteLabel">Sound</span>
       </button>
       <input type="range" id="vol" min="0" max="100" value="80" data-nav aria-label="Volume" />
+      <button class="ctl-btn" id="btnFavP" data-nav aria-label="Favorite"></button>
       <button class="ctl-btn" id="btnFs" data-nav>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        Fullscreen
+        <span data-en="Fullscreen" data-fa="تمام‌صفحه">Fullscreen</span>
       </button>
       <span class="stream-note" id="streamNote"></span>
     </div>
   </div>
 </div>
 
-<div class="kbd-hint"><b>← → ↑ ↓</b> move &nbsp;·&nbsp; <b>Enter</b> select &nbsp;·&nbsp; <b>Esc</b> back &nbsp;·&nbsp; <b>Space</b> play/pause in player</div>
+<div class="kbd-hint" id="kbdHint"><b>← → ↑ ↓</b> move &nbsp;·&nbsp; <b>Enter</b> select &nbsp;·&nbsp; <b>Esc</b> back &nbsp;·&nbsp; <b>Space</b> play/pause in player &nbsp;·&nbsp; <b>↑ ↓</b> surf channels while watching live</div>
 <script>
 /* ================= Catalog =================
    The four archive classics (ids a1–a4) are real public-domain films streamed
@@ -746,6 +835,19 @@ var currentItem = null;
 var currentView = "home";
 var detailReturnView = "home";
 
+/* ---- UX upgrade state (favorites, recents, dead channels, language) ---- */
+var uiLang = "en";       /* "en" | "fa" */
+var favChans = {};       /* favorite live-channel indices */
+var recentChans = [];    /* recently watched channel indices, newest first */
+var deadChans = {};      /* channels that failed this session -> "signal issue" badge */
+function P(en, fa){ return uiLang === "fa" ? fa : en; }
+function faSuffix(fa){ return uiLang === "fa" ? "" : ' · <span class="fa" lang="fa" dir="rtl">' + esc(fa) + '</span>'; }
+function head2(en, fa, big){
+  var st = big ? ' style="font-size:1.45rem"' : '';
+  if (uiLang === "fa") return '<h2 class="fa"' + st + '>' + esc(fa) + '</h2>';
+  return '<h2' + st + '>' + esc(en) + '</h2><span class="alt fa" lang="fa" dir="rtl">' + esc(fa) + '</span>';
+}
+
 /* ================= Rendering ================= */
 function $(s){ return document.querySelector(s); }
 function catOf(id){ for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i]; return CATS[0]; }
@@ -762,7 +864,7 @@ function patternSVG(seed){
 }
 
 function posterHTML(it, idx){
-  var fav = myList[it.id] ? "★" : "＋";
+  var fav = myList[it.id] ? "★" : "☆";
   var inner;
   if (it.art){
     inner = '<img src="'+it.art+'" alt="Poster art for '+esc(it.en)+'" loading="lazy" style="object-position:'+(it.pos||"center")+'" />';
@@ -776,7 +878,7 @@ function posterHTML(it, idx){
     '<span class="dur">'+esc(it.dur)+'</span></div>'+
     '<div class="c-title">'+esc(it.en)+'</div>'+
     '<div class="c-fa" lang="fa" dir="rtl">'+esc(it.fa)+'</div>'+
-    '<div class="c-meta">'+it.year+' · '+esc(it.rating)+' · '+esc(catOf(it.cat).en)+(it.real?' · <span style="color:var(--teal)">Full film · Internet Archive</span>':'')+'</div>'+
+    '<div class="c-meta">'+it.year+' · '+esc(it.rating)+' · '+esc(P(catOf(it.cat).en, catOf(it.cat).fa))+(it.real?' · <span style="color:var(--teal)">'+esc(P("Full film · Internet Archive","فیلم کامل · آرشیو اینترنت"))+'</span>':'')+'</div>'+
     '<div class="c-desc">'+esc(it.desc)+'</div>';
 }
 
@@ -789,15 +891,15 @@ function renderHero(){
   $("#hero").innerHTML =
     '<img class="bg" src="assets/hero-tehran.webp" alt="Illustrated night view of Tehran with Milad Tower and the Alborz mountains" />' +
     '<div class="hero-inner">' +
-      '<span class="hero-kicker">Featured · <span class="fa" lang="fa" dir="rtl">پیشنهاد امروز</span></span>' +
+      '<span class="hero-kicker">'+esc(P("Featured","پیشنهاد امروز"))+(uiLang==="fa"?"":' · <span class="fa" lang="fa" dir="rtl">پیشنهاد امروز</span>')+'</span>' +
       '<h1>'+esc(it.en)+'</h1>' +
       '<p class="hero-fa" lang="fa" dir="rtl">'+esc(it.fa)+' <span style="font-size:.62em;color:#d6dce7">· '+esc(it.translit)+'</span></p>' +
       '<p>'+esc(it.desc)+'</p>' +
-      '<div class="meta-line"><span class="match">'+it.match+'% Match</span><span>'+it.year+'</span><span class="badge">'+esc(it.rating)+'</span><span>'+esc(it.dur)+'</span><span>'+esc(catOf(it.cat).en)+'</span></div>' +
+      '<div class="meta-line"><span class="match">'+esc(P(it.match+'% Match', it.match+'٪ هم‌خوانی'))+'</span><span>'+it.year+'</span><span class="badge">'+esc(it.rating)+'</span><span>'+esc(it.dur)+'</span><span>'+esc(P(catOf(it.cat).en, catOf(it.cat).fa))+'</span></div>' +
       '<div class="hero-actions">' +
-        '<button class="btn btn-play" data-nav data-play="'+it.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg> Play</button>' +
-        '<button class="btn btn-ghost" data-nav data-open="'+it.id+'">More Info</button>' +
-        '<button class="btn btn-ghost" data-nav data-fav="'+it.id+'">'+(myList[it.id]?"★ In My List":"+ My List")+'</button>' +
+        '<button class="btn btn-play" data-nav data-play="'+it.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg> '+esc(P("Play","پخش"))+'</button>' +
+        '<button class="btn btn-ghost" data-nav data-open="'+it.id+'">'+esc(P("More Info","اطلاعات بیشتر"))+'</button>' +
+        '<button class="btn btn-ghost" data-nav data-fav="'+it.id+'">'+(myList[it.id]?esc(P("★ In My List","★ در فهرست من")):esc(P("+ My List","+ فهرست من")))+'</button>' +
       '</div>' +
     '</div>';
 }
@@ -805,13 +907,20 @@ function renderHero(){
 function renderRows(){
   var html = "";
   if (recent.length){
-    html += '<div class="row-block"><div class="row-head"><h2>Continue Watching</h2><span class="fa" lang="fa" dir="rtl">ادامه‌ی تماشا</span></div><div class="rail">' +
+    html += '<div class="row-block"><div class="row-head">'+head2("Continue Watching","ادامه‌ی تماشا")+'</div><div class="rail">' +
       recent.map(function(id,i){ return cardHTML(itemById(id), i); }).join("") + '</div></div>';
+  }
+  var favIds = Object.keys(myList);
+  var favIdxs = Object.keys(favChans).map(Number).sort(function(a,b){ return a-b; });
+  if (favIds.length || favIdxs.length){
+    html += '<div class="row-block"><div class="row-head">'+head2("Favorites","علاقه‌مندی‌ها")+'<span class="count">'+esc(P((favIds.length+favIdxs.length)+" saved",(favIds.length+favIdxs.length)+" ذخیره‌شده"))+'</span></div><div class="rail">' +
+      favIds.map(function(id,i){ return cardHTML(itemById(id), i); }).join("") +
+      favIdxs.map(function(i){ return chanCardHTML(CHANNELS[i]); }).join("") + '</div></div>';
   }
   CATS.forEach(function(c){
     var items = ITEMS.filter(function(it){ return it.cat===c.id; });
-    html += '<div class="row-block" id="row-'+c.id+'"><div class="row-head"><h2>'+esc(c.en)+'</h2>' +
-      '<span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span><span class="count">'+items.length+' titles</span></div>' +
+    html += '<div class="row-block" id="row-'+c.id+'"><div class="row-head">'+head2(c.en, c.fa) +
+      '<span class="count">'+esc(P(items.length+' titles', items.length+' عنوان'))+'</span></div>' +
       '<div class="rail">' + items.map(cardHTML).join("") + '</div></div>';
   });
   $("#homeRows").innerHTML = html;
@@ -819,7 +928,7 @@ function renderRows(){
 
 function renderSideCats(){
   $("#sideCats").innerHTML = CATS.map(function(c){
-    return '<button class="side-item" data-nav data-jump="'+c.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>'+esc(c.en)+' <span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span></button>';
+    return '<button class="side-item" data-nav data-jump="'+c.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>'+esc(P(c.en, c.fa))+(uiLang==="fa"?"":' <span class="fa sec" lang="fa" dir="rtl">'+esc(c.fa)+'</span>')+'</button>';
   }).join("");
 }
 
@@ -844,7 +953,7 @@ function renderSearch(filterCat, q){
 function renderChips(active){
   var chips = [{id:"", en:"All", fa:"همه"}].concat(CATS);
   $("#searchChips").innerHTML = chips.map(function(c){
-    return '<button class="chip'+(active===c.id?" active":"")+'" data-nav data-chip="'+c.id+'">'+esc(c.en)+' · <span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span></button>';
+    return '<button class="chip'+(active===c.id?" active":"")+'" data-nav data-chip="'+c.id+'">'+esc(P(c.en, c.fa))+faSuffix(c.fa)+'</button>';
   }).join("");
 }
 
@@ -852,6 +961,10 @@ function renderList(){
   var ids = Object.keys(myList);
   $("#listGrid").innerHTML = ids.map(function(id,i){ return cardHTML(itemById(id), i); }).join("");
   $("#listEmpty").style.display = ids.length ? "none" : "block";
+  var fc = Object.keys(favChans).map(Number).sort(function(a,b){ return a-b; });
+  $("#favChanGrid").innerHTML = fc.map(function(i){ return chanCardHTML(CHANNELS[i]); }).join("");
+  $("#favChanHead").style.display = fc.length ? "flex" : "none";
+  $("#favChanHead").innerHTML = head2("Favorite Channels","کانال‌های محبوب") + '<span class="count">'+esc(P(fc.length+" channels", fc.length+" کانال"))+'</span>';
 }
 
 /* ================= Live TV rendering ================= */
@@ -859,15 +972,18 @@ function chanCardHTML(ch){
   var idx = CHANNELS.indexOf(ch);
   var h = 0; for (var i=0;i<ch.n.length;i++) h = (h*31 + ch.n.charCodeAt(i)) >>> 0;
   var gr = CHAN_GRADS[h % CHAN_GRADS.length];
+  var fav = !!favChans[idx];
   return '<button class="chan-card" data-nav data-chan="'+idx+'" aria-label="Watch '+esc(ch.n)+' live">' +
     '<div class="chan-tile" style="background:linear-gradient(150deg,'+gr[0]+','+gr[1]+')">' +
       '<span class="live-pill">LIVE</span>' +
+      '<span class="chan-star'+(fav?" on":"")+'" data-chan-fav="'+idx+'" title="'+esc(P("Favorite","علاقه‌مندی"))+'" aria-hidden="true">'+(fav?"★":"☆")+'</span>' +
       '<span class="ch-name">'+esc(ch.n)+'</span>' +
       (ch.f ? '<span class="ch-fa" lang="fa" dir="rtl">'+esc(ch.f)+'</span>' : '') +
+      (deadChans[idx] ? '<span class="sig-badge">'+esc(P("Signal issue","مشکل سیگنال"))+'</span>' : '') +
       '<span class="ch-sub">'+esc(ch.s)+'</span>' +
     '</div>' +
     '<div class="c-title">'+esc(ch.n)+'</div>' +
-    '<div class="c-meta">'+esc(liveGroupOf(ch.g).en)+' · '+esc(ch.s)+'</div>' +
+    '<div class="c-meta">'+esc(P(liveGroupOf(ch.g).en, liveGroupOf(ch.g).fa))+' · '+esc(ch.s)+'</div>' +
   '</button>';
 }
 function groupChannels(gid){
@@ -878,7 +994,7 @@ function subRails(gid){
   var subs = SUB_ORDER.filter(function(s){ return chans.some(function(c){ return c.s===s; }); });
   return subs.map(function(s){
     var list = chans.filter(function(c){ return c.s===s; });
-    return '<div class="row-block"><div class="row-head"><h2>'+esc(s)+'</h2><span class="count">'+list.length+' channels</span></div>' +
+    return '<div class="row-block"><div class="row-head"><h2>'+esc(s)+'</h2><span class="count">'+esc(P(list.length+' channels', list.length+' کانال'))+'</span></div>' +
       '<div class="rail">' + list.map(chanCardHTML).join("") + '</div></div>';
   }).join("");
 }
@@ -887,15 +1003,22 @@ function renderLiveChips(){
   var chips = [{id:"all", en:"All groups", fa:"همه"}].concat(LIVE_GROUPS);
   $("#liveChips").innerHTML = chips.map(function(c){
     var count = c.id==="all" ? CHANNELS.length : groupChannels(c.id).length;
-    return '<button class="chip'+(liveFilter===c.id?" active":"")+'" data-nav data-live-chip="'+c.id+'">'+esc(c.en)+' ('+count+') · <span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span></button>';
+    return '<button class="chip'+(liveFilter===c.id?" active":"")+'" data-nav data-live-chip="'+c.id+'">'+esc(P(c.en, c.fa))+' ('+count+')'+faSuffix(c.fa)+'</button>';
   }).join("");
+}
+function chanRailRow(en, fa, idxs){
+  if (!idxs.length) return "";
+  return '<div class="row-block"><div class="row-head">'+head2(en, fa)+'<span class="count">'+esc(P(idxs.length+" channels", idxs.length+" کانال"))+'</span></div>' +
+    '<div class="rail">' + idxs.map(function(i){ return chanCardHTML(CHANNELS[i]); }).join("") + '</div></div>';
 }
 function renderLive(){
   renderLiveChips();
   var groups = liveFilter==="all" ? LIVE_GROUPS : LIVE_GROUPS.filter(function(g){ return g.id===liveFilter; });
-  $("#liveGroups").innerHTML = groups.map(function(g){
-    return '<div class="row-block" style="margin-top:40px"><div class="row-head"><h2 style="font-size:1.45rem">'+esc(g.en)+'</h2>' +
-      '<span class="fa" lang="fa" dir="rtl">'+esc(g.fa)+'</span><span class="count">'+groupChannels(g.id).length+' live channels</span></div></div>' +
+  var favIdxs = Object.keys(favChans).map(Number).sort(function(a,b){ return a-b; });
+  var top = chanRailRow("Favorites","علاقه‌مندی‌ها", favIdxs) + chanRailRow("Recently Watched","اخیراً تماشا شده", recentChans);
+  $("#liveGroups").innerHTML = top + groups.map(function(g){
+    return '<div class="row-block" style="margin-top:40px"><div class="row-head">'+head2(g.en, g.fa, true) +
+      '<span class="count">'+esc(P(groupChannels(g.id).length+' live channels', groupChannels(g.id).length+' کانال زنده'))+'</span></div></div>' +
       subRails(g.id);
   }).join("");
 }
@@ -906,10 +1029,10 @@ function renderHomeLive(){
     return null;
   }).filter(Boolean);
   $("#homeLive").innerHTML =
-    '<div class="row-block"><div class="row-head"><h2>Live TV</h2><span class="fa" lang="fa" dir="rtl">پخش زنده</span>' +
-    '<span class="count">'+CHANNELS.length+' free channels</span></div>' +
+    '<div class="row-block"><div class="row-head">'+head2("Live TV","پخش زنده") +
+    '<span class="count">'+esc(P(CHANNELS.length+' free channels', CHANNELS.length+' کانال رایگان'))+'</span></div>' +
     '<div class="rail">' + chans.map(chanCardHTML).join("") +
-    '<button class="chan-card" data-nav data-view-link="live" aria-label="See all live TV channels"><div class="chan-tile" style="background:linear-gradient(150deg,#151a26,#1b2231);border:1px solid var(--line)"><span class="ch-name">See all live TV →</span><span class="ch-fa" lang="fa" dir="rtl">همه‌ی کانال‌ها</span></div><div class="c-title">Browse '+CHANNELS.length+' channels</div><div class="c-meta">Persian · Afghan · Turkish · Arabic · World</div></button>' +
+    '<button class="chan-card" data-nav data-view-link="live" aria-label="See all live TV channels"><div class="chan-tile" style="background:linear-gradient(150deg,#151a26,#1b2231);border:1px solid var(--line)"><span class="ch-name">'+esc(P("See all live TV →","همه‌ی کانال‌ها"))+'</span>'+(uiLang==="fa"?"":'<span class="ch-fa" lang="fa" dir="rtl">همه‌ی کانال‌ها</span>')+'</div><div class="c-title">'+esc(P("Browse "+CHANNELS.length+" channels","مرور "+CHANNELS.length+" کانال"))+'</div><div class="c-meta">'+esc(P("Persian · Afghan · Turkish · Arabic · World","فارسی · افغان · ترکی · عربی · جهانی"))+'</div></button>' +
     '</div></div>';
 }
 
@@ -933,31 +1056,31 @@ function openDetail(it, fromView){
   var backdrop = it.art || "assets/hero-tehran.webp";
   $("#detailHero").innerHTML =
     '<img class="bg" src="'+backdrop+'" alt="" style="object-position:'+(it.pos||"center")+'" />' +
-    '<button class="back-btn" data-nav data-back-detail>← Back</button>' +
+    '<button class="back-btn" data-nav data-back-detail>← '+esc(P("Back","بازگشت"))+'</button>' +
     '<div class="detail-inner">' +
-      '<span class="hero-kicker">'+esc(catOf(it.cat).en)+' · <span class="fa" lang="fa" dir="rtl">'+esc(catOf(it.cat).fa)+'</span></span>' +
+      '<span class="hero-kicker">'+esc(P(catOf(it.cat).en, catOf(it.cat).fa))+(uiLang==="fa"?"":' · <span class="fa" lang="fa" dir="rtl">'+esc(catOf(it.cat).fa)+'</span>')+'</span>' +
       '<h1>'+esc(it.en)+'</h1>' +
       '<p class="d-fa" lang="fa" dir="rtl">'+esc(it.fa)+'</p>' +
       '<p>'+esc(it.desc)+'</p>' +
-      '<div class="meta-line"><span class="match">'+it.match+'% Match</span><span>'+it.year+'</span><span class="badge">'+esc(it.rating)+'</span><span>'+esc(it.dur)+'</span></div>' +
+      '<div class="meta-line"><span class="match">'+esc(P(it.match+'% Match', it.match+'٪ هم‌خوانی'))+'</span><span>'+it.year+'</span><span class="badge">'+esc(it.rating)+'</span><span>'+esc(it.dur)+'</span></div>' +
       '<div class="hero-actions">' +
-        '<button class="btn btn-play" data-nav data-play="'+it.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg> Play</button>' +
-        '<button class="btn btn-ghost" data-nav data-fav="'+it.id+'">'+(myList[it.id]?"★ In My List":"+ My List")+'</button>' +
+        '<button class="btn btn-play" data-nav data-play="'+it.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg> '+esc(P("Play","پخش"))+'</button>' +
+        '<button class="btn btn-ghost" data-nav data-fav="'+it.id+'">'+(myList[it.id]?esc(P("★ In My List","★ در فهرست من")):esc(P("+ My List","+ فهرست من")))+'</button>' +
       '</div>' +
     '</div>';
   $("#detailBody").innerHTML =
-    '<h3>About this title <span class="fa" lang="fa" dir="rtl" style="color:var(--gold-soft)">درباره‌ی این عنوان</span></h3>' +
+    '<h3>'+esc(P("About this title","درباره‌ی این عنوان"))+(uiLang==="fa"?"":' <span class="fa" lang="fa" dir="rtl" style="color:var(--gold-soft)">درباره‌ی این عنوان</span>')+'</h3>' +
     '<dl class="kv">' +
-      '<dt>Transliteration</dt><dd>'+esc(it.translit)+'</dd>' +
-      '<dt>Category</dt><dd>'+esc(catOf(it.cat).en)+' · <span lang="fa" dir="rtl">'+esc(catOf(it.cat).fa)+'</span></dd>' +
-      '<dt>Year</dt><dd>'+it.year+'</dd>' +
-      '<dt>Length</dt><dd>'+esc(it.dur)+'</dd>' +
-      '<dt>Rating</dt><dd>'+esc(it.rating)+'</dd>' +
+      '<dt>'+esc(P("Transliteration","آوانگاری"))+'</dt><dd>'+esc(it.translit)+'</dd>' +
+      '<dt>'+esc(P("Category","دسته‌بندی"))+'</dt><dd>'+esc(P(catOf(it.cat).en, catOf(it.cat).fa))+' · <span lang="fa" dir="rtl">'+esc(catOf(it.cat).fa)+'</span></dd>' +
+      '<dt>'+esc(P("Year","سال"))+'</dt><dd>'+it.year+'</dd>' +
+      '<dt>'+esc(P("Length","مدت"))+'</dt><dd>'+esc(it.dur)+'</dd>' +
+      '<dt>'+esc(P("Rating","رده‌بندی"))+'</dt><dd>'+esc(it.rating)+'</dd>' +
       (it.real
-        ? '<dt>Stream</dt><dd>'+esc(STREAMS[it.stream].label)+' — a public-domain classic streamed directly from the Internet Archive.</dd>'
-        : '<dt>Demo stream</dt><dd>'+esc(STREAMS[it.stream].label)+' — a free public test stream standing in for the real episode.</dd>') +
+        ? '<dt>'+esc(P("Stream","پخش"))+'</dt><dd>'+esc(STREAMS[it.stream].label)+esc(P(" — a public-domain classic streamed directly from the Internet Archive."," — یک کلاسیک در مالکیت عمومی که مستقیم از آرشیو اینترنت پخش می‌شود."))+'</dd>'
+        : '<dt>'+esc(P("Demo stream","پخش نمایشی"))+'</dt><dd>'+esc(STREAMS[it.stream].label)+esc(P(" — a free public test stream standing in for the real episode."," — یک پخش آزمایشی رایگان به‌جای قسمت واقعی."))+'</dd>') +
     '</dl>' +
-    '<h3>More like this</h3>' +
+    '<h3>'+esc(P("More like this","عناوین مشابه"))+'</h3>' +
     '<div class="rail" style="padding-left:0;padding-right:0">' +
       ITEMS.filter(function(x){ return x.cat===it.cat && x.id!==it.id; }).map(cardHTML).join("") +
     '</div>';
@@ -972,13 +1095,21 @@ function toggleFav(id){
   if (currentView==="detail" && currentItem) {
     /* refresh the fav button label in place */
     document.querySelectorAll("[data-fav]").forEach(function(b){
-      if (b.getAttribute("data-fav")===id) b.innerHTML = myList[id] ? "★ In My List" : "+ My List";
+      if (b.getAttribute("data-fav")===id) b.innerHTML = myList[id] ? P("★ In My List","★ در فهرست من") : P("+ My List","+ فهرست من");
     });
   }
+}
+function toggleChanFav(idx){
+  if (idx == null || idx < 0) return;
+  if (favChans[idx]) delete favChans[idx]; else favChans[idx] = true;
+  renderLive(); renderHomeLive(); renderRows(); renderList();
+  if (currentView==="search") renderSearch(activeChip, $("#searchInput").value);
 }
 
 /* ================= Player ================= */
 var video = $("#video"), hls = null, playerOpen = false;
+var currentChanIdx = -1, currentStream = null, pendingNext = -1;
+var heal = { retries:0, token:0, timer:null, stallTimer:null, countTimer:null };
 function fmt(t){
   if (!isFinite(t) || t<0) t = 0;
   var m = Math.floor(t/60), s = Math.floor(t%60);
@@ -992,36 +1123,55 @@ function showMsg(text, ms){
   if (ms) showMsg._t = setTimeout(function(){ el.style.display="none"; }, ms);
 }
 function openChannel(ch){
+  var idx = CHANNELS.indexOf(ch);
+  currentChanIdx = idx;
+  if (idx >= 0){
+    recentChans = [idx].concat(recentChans.filter(function(x){ return x!==idx; })).slice(0,10);
+    renderLive();
+  }
   openPlayer({
-    id:null, en:ch.n, fa:ch.f || "", live:true,
+    id:null, en:ch.n, fa:ch.f || "", live:true, _chanIdx: idx,
     _st:{ type:"hls", src:ch.u, label:"Live · " + liveGroupOf(ch.g).en + " · iptv-org public playlist" }
   });
 }
 function openPlayer(it){
   currentItem = it; playerOpen = true;
+  heal.token++; heal.retries = 0;
+  clearTimeout(heal.timer); heal.timer = null;
+  clearStallTimer(); hideReconnect(); hideFail();
+  if (!it.live) currentChanIdx = -1;
+  else if (typeof it._chanIdx === "number") currentChanIdx = it._chanIdx;
   var pv = $("#playerView");
   pv.classList.add("on");
   pv.classList.toggle("live", !!it.live);
   $("#pTitle").textContent = it.en;
   $("#pFa").textContent = it.fa;
   var st = it._st || STREAMS[it.stream];
-  $("#streamNote").textContent = it.live ? ("Source: " + st.label) : ("Demo source: " + st.label);
+  currentStream = st;
+  $("#streamNote").textContent = it.live ? (P("Source: ","منبع: ") + st.label) : (P("Demo source: ","منبع نمایشی: ") + st.label);
   /* remember for Continue Watching (on-demand only) */
   if (!it.live && it.id){
     recent = [it.id].concat(recent.filter(function(x){ return x!==it.id; })).slice(0,8);
     renderRows();
   }
-
-  if (hls) { hls.destroy(); hls = null; }
+  syncPlayerFav();
+  attachStream(st);
+  if (it.live) showChanOverlay();
+  setFocus($("#btnPlay"));
+}
+function attachStream(st){
+  if (hls) { try { hls.destroy(); } catch(e){} hls = null; }
   video.removeAttribute("src"); video.load();
   $("#spinner").style.display = "block";
+  var tk = heal.token;
   if (st.type === "hls" && window.Hls && Hls.isSupported()){
     hls = new Hls({ maxBufferLength: 30 });
     hls.loadSource(st.src);
     hls.attachMedia(video);
     hls.on(Hls.Events.MANIFEST_PARSED, function(){ playVideo(); });
     hls.on(Hls.Events.ERROR, function(e, data){
-      if (data && data.fatal) showMsg("This test stream could not be loaded. Check your connection and try again.", 5000);
+      if (tk !== heal.token) return;
+      if (data && data.fatal) healFail();
     });
   } else if (st.type === "hls" && video.canPlayType("application/vnd.apple.mpegurl")){
     video.src = st.src; /* Safari native HLS */
@@ -1030,7 +1180,126 @@ function openPlayer(it){
     video.src = st.src;
     playVideo();
   }
-  setFocus($("#btnPlay"));
+}
+
+/* ---------- Self-healing playback ---------- */
+function clearStallTimer(){ if (heal.stallTimer){ clearTimeout(heal.stallTimer); heal.stallTimer = null; } }
+function showReconnect(n){
+  $("#reconnectText").textContent = P("Reconnecting… attempt " + n + " of 3", "در حال اتصال مجدد… تلاش " + n + " از ۳");
+  $("#reconnect").classList.add("on");
+}
+function hideReconnect(){ $("#reconnect").classList.remove("on"); }
+function hideFail(){
+  $("#failBox").classList.remove("on");
+  if (heal.countTimer){ clearInterval(heal.countTimer); heal.countTimer = null; }
+}
+function healFail(){
+  if (!playerOpen) return;
+  if (!currentItem || !currentItem.live){
+    showMsg(P("This stream could not be loaded. Check your connection and try again.", "این پخش بارگذاری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید."), 5000);
+    return;
+  }
+  if (heal.timer) return; /* a retry is already scheduled */
+  clearStallTimer();
+  if (heal.retries >= 3){ giveUp(); return; }
+  heal.retries++;
+  showReconnect(heal.retries);
+  var tk = heal.token;
+  heal.timer = setTimeout(function(){
+    heal.timer = null;
+    if (tk !== heal.token || !playerOpen) return;
+    attachStream(currentStream);
+  }, 1400);
+}
+function giveUp(){
+  hideReconnect();
+  $("#spinner").style.display = "none";
+  if (currentChanIdx >= 0 && !deadChans[currentChanIdx]){
+    deadChans[currentChanIdx] = true; /* mark it so the card shows a "signal issue" badge */
+    renderLive(); renderHomeLive(); renderRows(); renderList();
+    if (currentView === "search") renderSearch(activeChip, $("#searchInput").value);
+  }
+  pendingNext = nextInGroup(currentChanIdx, 1, false);
+  if (pendingNext >= 0){
+    $("#failMsg").textContent = P(
+      "“" + currentItem.en + "” isn't responding right now, so we've marked it with a signal issue. Switch to the next working channel in this group?",
+      "«" + currentItem.en + "» در حال حاضر پاسخ نمی‌دهد و با نشان مشکل سیگنال مشخص شد. به کانال سالم بعدی در همین گروه برویم؟");
+    var nb = $("#btnFailNext");
+    nb.textContent = "▶ " + P("Play next: ", "پخش بعدی: ") + CHANNELS[pendingNext].n;
+    nb.style.display = "";
+    $("#btnRetryChan").textContent = P("Keep trying this channel", "همین کانال را دوباره تلاش کن");
+    startFailCountdown(pendingNext);
+    $("#failBox").classList.add("on");
+    setFocus(nb);
+  } else {
+    $("#failMsg").textContent = P(
+      "“" + currentItem.en + "” isn't responding right now, so we've marked it with a signal issue. No other channel in this group is available — try again in a bit.",
+      "«" + currentItem.en + "» در حال حاضر پاسخ نمی‌دهد و با نشان مشکل سیگنال مشخص شد. کانال دیگری در این گروه در دسترس نیست — کمی بعد دوباره تلاش کنید.");
+    $("#btnFailNext").style.display = "none";
+    $("#failCount").textContent = "";
+    $("#btnRetryChan").textContent = P("Keep trying this channel", "همین کانال را دوباره تلاش کن");
+    $("#failBox").classList.add("on");
+    setFocus($("#btnRetryChan"));
+  }
+}
+function startFailCountdown(nxt){
+  var left = 7, el = $("#failCount");
+  function label(){ el.textContent = P("Switching automatically in " + left + "s…", "تعویض خودکار در " + left + " ثانیه…"); }
+  label();
+  if (heal.countTimer) clearInterval(heal.countTimer);
+  heal.countTimer = setInterval(function(){
+    left--;
+    if (left <= 0){ hideFail(); openChannel(CHANNELS[nxt]); return; }
+    label();
+  }, 1000);
+}
+
+/* ---------- Channel surfing ---------- */
+function groupIdxList(){
+  if (currentChanIdx < 0) return [];
+  var g = CHANNELS[currentChanIdx].g, out = [];
+  CHANNELS.forEach(function(c, i){ if (c.g === g) out.push(i); });
+  return out;
+}
+function nextInGroup(idx, dir, wrap){
+  var list = groupIdxList();
+  if (!list.length) return -1;
+  var pos = list.indexOf(idx);
+  for (var step = 1; step <= list.length; step++){
+    var p = pos + dir * step;
+    if (wrap) p = ((p % list.length) + list.length) % list.length;
+    else if (p < 0 || p >= list.length) return -1;
+    if (!deadChans[list[p]]) return list[p];
+    if (wrap && step === list.length) return -1;
+  }
+  return -1;
+}
+function surfChannel(dir){
+  if (!playerOpen || currentChanIdx < 0) return;
+  var nxt = nextInGroup(currentChanIdx, dir, true);
+  if (nxt < 0 || nxt === currentChanIdx){
+    showMsg(P("No other working channel in this group right now.", "در حال حاضر کانال سالم دیگری در این گروه نیست."), 2500);
+    return;
+  }
+  openChannel(CHANNELS[nxt]);
+}
+function showChanOverlay(){
+  if (currentChanIdx < 0) return;
+  var ch = CHANNELS[currentChanIdx];
+  $("#coName").textContent = ch.n;
+  $("#coFa").textContent = ch.f || "";
+  $("#coSub").textContent = P(liveGroupOf(ch.g).en, liveGroupOf(ch.g).fa) + " · " + ch.s;
+  var ov = $("#chanOverlay");
+  ov.classList.add("on");
+  clearTimeout(showChanOverlay._t);
+  showChanOverlay._t = setTimeout(function(){ ov.classList.remove("on"); }, 1900);
+}
+function syncPlayerFav(){
+  var b = $("#btnFavP");
+  if (!currentItem){ b.style.display = "none"; return; }
+  b.style.display = "";
+  var fav = currentItem.live ? !!favChans[currentChanIdx] : !!myList[currentItem.id];
+  b.innerHTML = (fav ? "★ " : "☆ ") + esc(fav ? P("Favorited","در علاقه‌مندی‌ها") : P("Favorite","علاقه‌مندی"));
 }
 function playVideo(){
   var p = video.play();
@@ -1038,6 +1307,9 @@ function playVideo(){
 }
 function closePlayer(){
   video.pause();
+  heal.token++; heal.retries = 0;
+  clearTimeout(heal.timer); heal.timer = null;
+  clearStallTimer(); hideReconnect(); hideFail();
   if (hls) { hls.destroy(); hls = null; }
   video.removeAttribute("src"); video.load();
   playerOpen = false;
@@ -1048,7 +1320,7 @@ function closePlayer(){
 }
 function syncPlayUI(){
   var playing = !video.paused && !video.ended;
-  $("#playLabel").textContent = playing ? "Pause" : "Play";
+  $("#playLabel").textContent = playing ? P("Pause","توقف") : P("Play","پخش");
   $("#playIcon").innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
   $("#bigPlayIcon").innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
   $("#bigPlay").style.opacity = playing ? "0" : "1";
@@ -1056,17 +1328,31 @@ function syncPlayUI(){
 }
 video.addEventListener("play", syncPlayUI);
 video.addEventListener("pause", syncPlayUI);
-video.addEventListener("waiting", function(){ $("#spinner").style.display="block"; });
-video.addEventListener("playing", function(){ $("#spinner").style.display="none"; syncPlayUI(); });
-video.addEventListener("canplay", function(){ $("#spinner").style.display="none"; });
+video.addEventListener("waiting", function(){
+  $("#spinner").style.display = "block";
+  if (playerOpen && currentItem && currentItem.live){
+    clearStallTimer();
+    heal.stallTimer = setTimeout(function(){
+      heal.stallTimer = null;
+      if (playerOpen && video.readyState < 3) healFail(); /* stalled: trigger self-healing */
+    }, 9000);
+  }
+});
+video.addEventListener("playing", function(){
+  $("#spinner").style.display = "none"; syncPlayUI();
+  heal.retries = 0; hideReconnect(); clearStallTimer(); /* recovered: reset the retry budget */
+});
+video.addEventListener("canplay", function(){ $("#spinner").style.display = "none"; clearStallTimer(); });
 video.addEventListener("loadedmetadata", function(){ $("#tDur").textContent = fmt(video.duration); });
 video.addEventListener("timeupdate", function(){
   $("#tCur").textContent = fmt(video.currentTime);
   if (video.duration) $("#seek").value = Math.round(video.currentTime / video.duration * 1000);
 });
-video.addEventListener("ended", function(){ syncPlayUI(); showMsg("Finished — pick another title from the rows. · پایان", 4000); });
+video.addEventListener("ended", function(){ syncPlayUI(); showMsg(P("Finished — pick another title from the rows.", "پایان — عنوان دیگری را از ردیف‌ها انتخاب کنید."), 4000); });
 video.addEventListener("error", function(){
-  if (playerOpen && video.getAttribute("src")) showMsg("Playback error on this test stream. Try another title.", 5000);
+  if (!playerOpen || !video.getAttribute("src")) return;
+  if (currentItem && currentItem.live) healFail();
+  else showMsg(P("Playback error on this stream. Try another title.", "خطا در پخش این عنوان. عنوان دیگری را امتحان کنید."), 5000);
 });
 $("#seek").addEventListener("input", function(){
   if (video.duration) video.currentTime = this.value / 1000 * video.duration;
@@ -1075,7 +1361,7 @@ $("#vol").addEventListener("input", function(){
   video.volume = this.value / 100; video.muted = false; syncMute();
 });
 function syncMute(){
-  $("#muteLabel").textContent = (video.muted || video.volume===0) ? "Muted" : "Sound";
+  $("#muteLabel").textContent = (video.muted || video.volume===0) ? P("Muted","بی‌صدا") : P("Sound","صدا");
   $("#volWaves").style.opacity = (video.muted || video.volume===0) ? ".25" : "1";
 }
 $("#btnPlay").addEventListener("click", function(){ video.paused ? playVideo() : video.pause(); });
@@ -1087,8 +1373,27 @@ $("#btnBack").addEventListener("click", closePlayer);
 $("#btnFs").addEventListener("click", function(){
   var pv = $("#playerView");
   if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
-  else if (pv.requestFullscreen) pv.requestFullscreen().catch(function(){ showMsg("Fullscreen is not available in this browser.", 3000); });
+  else if (pv.requestFullscreen) pv.requestFullscreen().catch(function(){ showMsg(P("Fullscreen is not available in this browser.", "تمام‌صفحه در این مرورگر در دسترس نیست."), 3000); });
   else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+});
+$("#btnSurfPrev").addEventListener("click", function(){ surfChannel(-1); });
+$("#btnSurfNext").addEventListener("click", function(){ surfChannel(1); });
+$("#btnFavP").addEventListener("click", function(){
+  if (!currentItem) return;
+  if (currentItem.live) toggleChanFav(currentChanIdx);
+  else if (currentItem.id) toggleFav(currentItem.id);
+  syncPlayerFav();
+});
+$("#btnFailNext").addEventListener("click", function(){
+  var nxt = pendingNext;
+  hideFail();
+  if (nxt >= 0) openChannel(CHANNELS[nxt]);
+});
+$("#btnRetryChan").addEventListener("click", function(){
+  hideFail();
+  heal.retries = 0; heal.timer = null;
+  showReconnect(1);
+  attachStream(currentStream);
 });
 video.volume = 0.8;
 
@@ -1134,6 +1439,11 @@ document.addEventListener("keydown", function(e){
   var tag = (document.activeElement && document.activeElement.tagName) || "";
   var typing = tag === "INPUT" && document.activeElement.type !== "range";
   if (typing && e.key !== "Escape" && e.key !== "ArrowDown") return;
+  /* While a live channel plays, Up/Down surf channels in the same group */
+  if (playerOpen && currentItem && currentItem.live){
+    if (e.key === "ArrowUp"){ e.preventDefault(); surfChannel(-1); return; }
+    if (e.key === "ArrowDown"){ e.preventDefault(); surfChannel(1); return; }
+  }
   switch (e.key){
     case "ArrowRight": e.preventDefault(); moveFocus("right"); break;
     case "ArrowLeft":  e.preventDefault(); moveFocus("left"); break;
@@ -1162,6 +1472,15 @@ document.addEventListener("mouseover", function(e){
 /* ================= Click routing ================= */
 var activeChip = "";
 document.addEventListener("click", function(e){
+  if (e.target.closest){
+    var sf = e.target.closest("[data-chan-fav]");
+    if (sf){ toggleChanFav(+sf.getAttribute("data-chan-fav")); return; }
+    var fd = e.target.closest(".fav-dot");
+    if (fd){
+      var card = fd.closest("[data-open]");
+      if (card){ toggleFav(card.getAttribute("data-open")); return; }
+    }
+  }
   var t = e.target.closest("[data-play],[data-open],[data-fav],[data-view-link],[data-chip],[data-jump],[data-back-detail],[data-chan],[data-live-chip]");
   if (!t) return;
   if (t.hasAttribute("data-back-detail")){ showView(detailReturnView); return; }
@@ -1194,6 +1513,45 @@ document.addEventListener("click", function(e){
   }
 });
 $("#searchInput").addEventListener("input", function(){ renderSearch(activeChip, this.value); });
+
+/* ================= Language switcher (EN / FA + RTL) ================= */
+function applyLang(){
+  document.documentElement.lang = uiLang;
+  document.documentElement.dir = uiLang === "fa" ? "rtl" : "ltr";
+  document.body.classList.toggle("lang-fa", uiLang === "fa");
+  $("#langEn").classList.toggle("active", uiLang === "en");
+  $("#langFa").classList.toggle("active", uiLang === "fa");
+  document.querySelectorAll("[data-en]").forEach(function(el){
+    var txt = el.getAttribute("data-" + uiLang);
+    if (txt === null) return;
+    el.textContent = txt;
+    var isFa = /[\u0600-\u06FF]/.test(txt);
+    el.classList.toggle("fa", isFa);
+    if (isFa) el.setAttribute("dir", "rtl"); else el.removeAttribute("dir");
+  });
+  $("#searchInput").placeholder = P("Search titles…", "جستجوی عنوان…");
+  $("#sideFoot").innerHTML = uiLang === "fa"
+    ? "<b>فقط منابع باز.</b> کانال‌های زنده از فهرست‌های عمومی iptv-org و فیلم‌های کلاسیک از آرشیو اینترنت می‌آیند. عنوان‌های نمونه از پخش‌های آزمایشی رایگان و عمومی استفاده می‌کنند."
+    : "<b>Open sources only.</b> Live channels come from the public iptv-org playlists; classic films from the Internet Archive. On-demand sample titles use free public test streams.";
+  $("#listEmpty").innerHTML = P(
+    'Nothing saved yet. Browse the rows on Home and press <b>+ My List</b> on any title, or star a live channel.<br /><span class="fa" lang="fa" dir="rtl">هنوز چیزی ذخیره نکرده‌اید.</span>',
+    '<span class="fa" lang="fa" dir="rtl">هنوز چیزی ذخیره نکرده‌اید. در خانه روی هر عنوان <b>+ فهرست من</b> را بزنید یا یک کانال زنده را ستاره‌دار کنید.</span>');
+  $("#searchEmpty").innerHTML = P(
+    'No titles match that search yet. <span class="fa" lang="fa" dir="rtl">عنوانی پیدا نشد.</span>',
+    '<span class="fa" lang="fa" dir="rtl">عنوانی با این جستجو پیدا نشد.</span>');
+  $("#btnRetryChan").textContent = P("Keep trying this channel", "همین کانال را دوباره تلاش کن");
+  $("#kbdHint").innerHTML = uiLang === "fa"
+    ? "<b>← → ↑ ↓</b> حرکت &nbsp;·&nbsp; <b>Enter</b> انتخاب &nbsp;·&nbsp; <b>Esc</b> بازگشت &nbsp;·&nbsp; <b>Space</b> پخش/توقف &nbsp;·&nbsp; <b>↑ ↓</b> تعویض کانال هنگام پخش زنده"
+    : "<b>← → ↑ ↓</b> move &nbsp;·&nbsp; <b>Enter</b> select &nbsp;·&nbsp; <b>Esc</b> back &nbsp;·&nbsp; <b>Space</b> play/pause in player &nbsp;·&nbsp; <b>↑ ↓</b> surf channels while watching live";
+  renderHero(); renderHomeLive(); renderRows(); renderSideCats();
+  renderChips(activeChip); renderSearch(activeChip, $("#searchInput").value);
+  renderList(); renderLive();
+  if (currentView === "detail" && currentItem && currentItem.id) openDetail(currentItem, detailReturnView);
+  if (playerOpen){ syncPlayUI(); syncMute(); syncPlayerFav(); }
+}
+function setLang(l){ if (l !== uiLang){ uiLang = l; applyLang(); } }
+$("#langEn").addEventListener("click", function(){ setLang("en"); });
+$("#langFa").addEventListener("click", function(){ setLang("fa"); });
 
 /* ================= Init ================= */
 renderHero();
