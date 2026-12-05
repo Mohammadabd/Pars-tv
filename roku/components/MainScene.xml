@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Pars TV Roku main scene.
+     Playback rules from competitor-review research:
+       - on stream error, retry the same channel up to 3 times
+       - then mark the channel and offer the next one in the group
+       - channel up/down on the remote surfs within the group -->
+<component name="MainScene" extends="Scene">
+  <interface>
+    <field id="catalogUrl" type="string"
+           value="https://raw.githubusercontent.com/Mohammadabd/Pars-tv/main/backend/catalog.json" />
+  </interface>
+  <children>
+    <Label id="title" text="Pars TV" translation="[60,40]" />
+    <RowList id="channelRows" translation="[60,120]" itemSize="[320,180]"
+             rowItemSize="[300,160]" showRowLabel="true" />
+    <Video id="player" width="1280" height="720" visible="false" />
+  </children>
+</component>

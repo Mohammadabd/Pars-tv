@@ -1,0 +1,11 @@
+{
+  "id": "com.parstv.webos",
+  "version": "1.0.0",
+  "vendor": "Pars TV",
+  "type": "web",
+  "main": "../web/index.html",
+  "title": "Pars TV",
+  "iconColor": "#101418",
+  "largeIcon": "icon_130.png",
+  "icon": "icon_80.png"
+}

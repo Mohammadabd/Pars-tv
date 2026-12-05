@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pars TV for Samsung Tizen TVs: a web shell around the shared web client.
+     The web client already supports remote-control focus navigation. -->
+<widget xmlns:tizen="http://tizen.org/ns/widgets" id="https://parstv.app/tizen" version="1.0.0">
+  <tizen:application id="ParsTV.Tizen" package="ParsTV" required_version="2.3"/>
+  <name>Pars TV</name>
+  <content src="../web/index.html"/>
+  <access origin="*" subdomains="true"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+</widget>
