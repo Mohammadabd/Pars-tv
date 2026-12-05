@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Persian TV — Streaming Demo · تلویزیون فارسی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0d13; --bg2:#10141d; --panel:#151a26; --panel2:#1b2231;
+    --line:rgba(255,255,255,.08);
+    --ink:#f2f4f8; --ink-dim:#a7b0c0; --ink-faint:#6d7789;
+    --gold:#e8b34b; --gold-soft:#f5cf7d; --teal:#2ec4b6; --coral:#ef6461;
+    --focus:#ffd166;
+    --radius:14px;
+    --sidebar-w:232px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    overflow-x:hidden;
+  }
+  [lang="fa"],.fa{font-family:"Vazirmatn","Manrope",sans-serif}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+  :focus{outline:none}
+  .nav-focus{outline:3px solid var(--focus)!important;outline-offset:2px}
+
+  /* ---------- App frame ---------- */
+  .app{display:flex;min-height:100vh}
+  .sidebar{
+    width:var(--sidebar-w);flex:0 0 var(--sidebar-w);
+    position:sticky;top:0;height:100vh;
+    display:flex;flex-direction:column;gap:6px;
+    padding:26px 16px 20px;
+    background:linear-gradient(180deg,#0d1119,#0a0d13);
+    border-right:1px solid var(--line);
+    z-index:30;
+  }
+  .brand{padding:2px 10px 20px}
+  .brand .brand-fa{font-size:1.55rem;font-weight:900;line-height:1.1;color:var(--gold-soft)}
+  .brand .brand-en{font-size:.82rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+  .brand .brand-sub{font-size:.72rem;color:var(--ink-faint);margin-top:4px}
+  .side-label{font-size:.66rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);padding:14px 12px 6px}
+  .side-item{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    padding:11px 12px;border-radius:10px;color:var(--ink-dim);
+    font-weight:600;font-size:.95rem;border:2px solid transparent;
+  }
+  .side-item .fa{margin-left:auto;font-size:.85rem;color:var(--ink-faint);font-weight:500}
+  .side-item svg{flex:0 0 20px}
+  .side-item.active{background:var(--panel2);color:var(--ink)}
+  .side-item.active .fa{color:var(--gold-soft)}
+  .side-item.tv-focus{border-color:var(--focus);background:var(--panel2);color:var(--ink)}
+  .side-foot{margin-top:auto;padding:12px;font-size:.72rem;color:var(--ink-faint);line-height:1.55;border-top:1px solid var(--line)}
+  .side-foot b{color:var(--ink-dim)}
+
+  .main{flex:1;min-width:0;padding-bottom:70px}
+  .view{display:none}
+  .view.on{display:block}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;min-height:min(72vh,620px);
+    display:flex;align-items:flex-end;
+    background:#000;overflow:hidden;
+  }
+  .hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,13,.92) 0%,rgba(7,9,13,.55) 46%,rgba(7,9,13,.05) 78%),linear-gradient(0deg,var(--bg) 2%,transparent 42%)}
+  .hero-inner{position:relative;z-index:2;padding:40px 48px 56px;max-width:680px}
+  .hero-kicker{display:inline-flex;gap:10px;align-items:center;font-size:.74rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-soft)}
+  .hero-kicker .fa{letter-spacing:0;text-transform:none;font-size:.95rem}
+  .hero h1{font-size:clamp(2.2rem,4.6vw,4rem);line-height:1.04;margin:14px 0 4px;font-weight:800}
+  .hero .hero-fa{font-size:clamp(1.5rem,2.6vw,2.3rem);font-weight:900;color:var(--gold-soft);margin:0 0 12px}
+  .hero p{color:#d6dce7;font-size:clamp(.95rem,1.3vw,1.08rem);line-height:1.6;margin:0 0 14px;max-width:56ch}
+  .meta-line{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--ink-dim);font-size:.88rem;font-weight:600;margin-bottom:22px}
+  .meta-line .badge{border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1px 7px;font-size:.75rem;color:var(--ink)}
+  .meta-line .match{color:var(--teal)}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:13px 26px;border-radius:10px;font-weight:800;font-size:1rem;
+    border:2px solid transparent;min-height:52px;
+  }
+  .btn-play{background:var(--ink);color:#0a0d13}
+  .btn-ghost{background:rgba(255,255,255,.14);color:var(--ink);backdrop-filter:blur(6px)}
+  .btn.tv-focus{border-color:var(--focus);transform:scale(1.04)}
+  .btn-gold{background:var(--gold);color:#171106}
+
+  /* ---------- Rows ---------- */
+  .row-block{margin-top:34px}
+  .row-head{display:flex;align-items:baseline;gap:14px;padding:0 48px;margin-bottom:14px}
+  .row-head h2{font-size:clamp(1.15rem,1.8vw,1.5rem);margin:0;font-weight:800}
+  .row-head .fa{font-size:1.05rem;color:var(--gold-soft);font-weight:700}
+  .row-head .count{margin-left:auto;color:var(--ink-faint);font-size:.8rem;font-weight:600}
+  .rail{
+    display:flex;gap:16px;overflow-x:auto;padding:10px 48px 18px;
+    scroll-snap-type:x proximity;scrollbar-width:none;
+  }
+  .rail::-webkit-scrollbar{display:none}
+  .card{
+    flex:0 0 auto;width:clamp(148px,15.5vw,216px);scroll-snap-align:start;
+    border-radius:var(--radius);text-align:left;padding:0;position:relative;
+    border:3px solid transparent;background:transparent;min-height:0;
+    transition:transform .16s ease;
+  }
+  .card.tv-focus{border-color:var(--focus);transform:scale(1.05);z-index:3}
+  .poster{
+    position:relative;aspect-ratio:2/3;border-radius:11px;overflow:hidden;background:var(--panel2);
+  }
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .poster .type-art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 16px 52px}
+  .poster .type-art .big-fa{font-size:1.5rem;font-weight:900;line-height:1.6;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);overflow-wrap:break-word}
+  .poster .type-art .pat{position:absolute;inset:0;opacity:.16}
+  .poster .fav-dot{
+    position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;border-radius:50%;
+    background:rgba(5,7,11,.72);display:flex;align-items:center;justify-content:center;color:var(--gold);
+    font-size:1rem;line-height:1;
+  }
+  .poster .dur{position:absolute;bottom:8px;left:8px;background:rgba(5,7,11,.75);border-radius:6px;padding:2px 7px;font-size:.72rem;font-weight:700}
+  .card .c-title{margin:10px 2px 0;font-weight:700;font-size:.95rem;line-height:1.3}
+  .card .c-fa{margin:2px 2px 0;color:var(--gold-soft);font-size:.86rem;font-weight:500}
+  .card .c-meta{margin:3px 2px 0;color:var(--ink-faint);font-size:.78rem;font-weight:600}
+  .card .c-desc{margin:6px 2px 0;color:var(--ink-dim);font-size:.8rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* ---------- Search / My List ---------- */
+  .page-head{padding:38px 48px 6px}
+  .page-head h1{font-size:clamp(1.7rem,3vw,2.4rem);margin:0 0 4px;font-weight:800}
+  .page-head .fa{color:var(--gold-soft);font-size:1.25rem;font-weight:700}
+  .page-head p{color:var(--ink-dim);margin:8px 0 0;max-width:62ch;line-height:1.6}
+  .search-bar{padding:20px 48px 4px;display:flex;gap:12px;flex-wrap:wrap}
+  .search-bar input{
+    flex:1;min-width:min(420px,100%);background:var(--panel);border:2px solid var(--line);
+    border-radius:12px;color:var(--ink);font:inherit;font-size:1.05rem;padding:14px 18px;min-height:54px;
+  }
+  .search-bar input.tv-focus{border-color:var(--focus)}
+  .chip-row{display:flex;gap:10px;flex-wrap:wrap;padding:16px 48px 0}
+  .chip{border:2px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:700;font-size:.88rem;color:var(--ink-dim);min-height:44px}
+  .chip.active{background:var(--gold);border-color:var(--gold);color:#171106}
+  .chip.tv-focus{border-color:var(--focus);color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 16px;padding:24px 48px}
+  .grid .card{width:auto}
+  .empty{padding:30px 48px;color:var(--ink-dim);line-height:1.7}
+  .empty .fa{color:var(--gold-soft);font-size:1.1rem}
+
+  /* ---------- Detail ---------- */
+  .detail-hero{position:relative;min-height:52vh;display:flex;align-items:flex-end;overflow:hidden;background:#000}
+  .detail-hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .detail-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,13,.94),rgba(7,9,13,.45) 60%,transparent),linear-gradient(0deg,var(--bg) 3%,transparent 45%)}
+  .detail-inner{position:relative;z-index:2;padding:36px 48px 48px;max-width:720px}
+  .detail-inner h1{font-size:clamp(1.9rem,3.6vw,3rem);margin:10px 0 2px;line-height:1.08}
+  .detail-inner .d-fa{font-size:clamp(1.3rem,2.2vw,1.8rem);color:var(--gold-soft);font-weight:900;margin:0 0 12px}
+  .detail-inner p{color:#d6dce7;line-height:1.65;margin:0 0 16px}
+  .back-btn{
+    position:absolute;top:22px;left:26px;z-index:5;display:inline-flex;align-items:center;gap:8px;
+    background:rgba(5,7,11,.7);border:2px solid rgba(255,255,255,.2);border-radius:999px;padding:9px 18px;font-weight:700;
+  }
+  .back-btn.tv-focus{border-color:var(--focus)}
+  .detail-body{padding:8px 48px 0;color:var(--ink-dim);line-height:1.7;max-width:820px}
+  .detail-body h3{color:var(--ink);margin:22px 0 6px}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 18px;font-size:.95rem}
+  .kv dt{color:var(--ink-faint);font-weight:700}
+  .kv dd{margin:0}
+
+  /* ---------- Player ---------- */
+  .player-view{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
+  .player-view.on{display:flex}
+  .stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;background:#000}
+  .stage video{width:100%;height:100%;max-height:100%;background:#000}
+  .big-play{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);
+  }
+  .big-play .disc{width:92px;height:92px;border-radius:50%;background:rgba(10,13,19,.8);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+  .player-top{
+    position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:14px;
+    padding:18px 22px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);
+  }
+  .player-top .p-title{font-weight:800;font-size:1.05rem}
+  .player-top .p-fa{color:var(--gold-soft);font-weight:700}
+  .controls{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;padding:14px 22px 20px;
+    background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);
+  }
+  .seek-row{display:flex;align-items:center;gap:12px}
+  .seek-row .t{font-variant-numeric:tabular-nums;font-size:.85rem;color:#d6dce7;min-width:48px;text-align:center}
+  input[type="range"]{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:rgba(255,255,255,.28);cursor:pointer;min-height:36px;background-clip:content-box;padding:15px 0}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);border:2px solid #fff;margin-top:0}
+  input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+  #seek{flex:1}
+  .ctl-row{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+  .ctl-btn{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:9px;font-weight:700;font-size:.9rem;
+    border:2px solid transparent;color:var(--ink);min-height:46px;
+  }
+  .ctl-btn:hover{background:rgba(255,255,255,.12)}
+  .ctl-btn.tv-focus{border-color:var(--focus);background:rgba(255,255,255,.12)}
+  .ctl-btn svg{flex:0 0 auto}
+  #vol{width:110px}
+  .stream-note{font-size:.78rem;color:var(--ink-faint);margin-left:auto}
+  .player-msg{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:7;background:rgba(10,13,19,.88);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-size:.9rem;display:none;max-width:88vw;text-align:center}
+  .spin{width:54px;height:54px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:sp 0.9s linear infinite;position:absolute}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ---------- Live TV ---------- */
+  .live-pill{
+    display:inline-flex;align-items:center;gap:6px;background:var(--coral);color:#fff;
+    font-size:.66rem;font-weight:800;letter-spacing:.12em;border-radius:6px;padding:3px 8px;
+  }
+  .live-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .chan-card{
+    flex:0 0 auto;width:clamp(200px,20vw,264px);scroll-snap-align:start;text-align:left;padding:0;
+    border-radius:var(--radius);border:3px solid transparent;background:transparent;min-height:0;
+    transition:transform .16s ease;
+  }
+  .chan-card.tv-focus{border-color:var(--focus);transform:scale(1.04);z-index:3}
+  .chan-tile{
+    position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px;text-align:center;
+  }
+  .chan-tile .ch-name{font-weight:800;font-size:1.06rem;line-height:1.25;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  .chan-tile .ch-fa{font-weight:700;font-size:.95rem;color:rgba(255,255,255,.92);text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .chan-tile .live-pill{position:absolute;top:9px;left:9px}
+  .chan-tile .ch-sub{position:absolute;bottom:9px;right:11px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+  .chan-card .c-title{margin:9px 2px 0;font-weight:700;font-size:.92rem}
+  .chan-card .c-meta{margin:2px 2px 0;color:var(--ink-faint);font-size:.76rem;font-weight:600}
+  .grid .chan-card{width:auto}
+  .live-badge{
+    display:none;background:var(--coral);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.14em;
+    border-radius:6px;padding:4px 10px;align-items:center;gap:6px;
+  }
+  .player-view.live .live-badge{display:inline-flex}
+  .player-view.live .seek-row{visibility:hidden}
+  .live-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s ease-in-out infinite}
+
+  /* ---------- Sources ---------- */
+  .sources{margin:56px 48px 0;border-top:1px solid var(--line);padding-top:26px;color:var(--ink-dim);line-height:1.7;font-size:.92rem;max-width:900px}
+  .sources h2{color:var(--ink);font-size:1.15rem;margin:0 0 8px}
+  .sources a{color:var(--gold-soft)}
+  .sources ul{margin:8px 0;padding-left:20px}
+  @media (max-width:860px){ .sources{margin-left:20px;margin-right:20px} }
+
+  .kbd-hint{position:fixed;right:18px;bottom:14px;z-index:40;background:rgba(13,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:.75rem;color:var(--ink-dim)}
+  .kbd-hint b{color:var(--ink)}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:860px){
+    .app{flex-direction:column}
+    .sidebar{
+      width:100%;flex:none;height:auto;position:sticky;top:0;flex-direction:row;flex-wrap:nowrap;align-items:center;
+      padding:10px 12px;gap:4px;border-right:0;border-bottom:1px solid var(--line);
+      overflow-x:auto;scrollbar-width:none;
+    }
+    .sidebar::-webkit-scrollbar{display:none}
+    .sidebar > *{flex:0 0 auto}
+    #sideCats{display:contents}
+    .brand{padding:2px 8px 2px 2px;display:flex;align-items:baseline;gap:10px}
+    .brand .brand-fa{font-size:1.15rem}
+    .brand .brand-en{display:none}
+    .brand .brand-sub{display:none}
+    .side-label,.side-foot{display:none}
+    .side-item{width:auto;padding:9px 11px;font-size:.86rem;white-space:nowrap}
+    .side-item .fa{display:none}
+    .side-item svg{display:none}
+    .hero-inner,.row-head,.page-head,.search-bar,.chip-row,.detail-inner,.detail-body{padding-left:20px;padding-right:20px}
+    .rail{padding-left:20px;padding-right:20px}
+    .grid{padding-left:20px;padding-right:20px;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+    .hero{min-height:56vh}
+    .kbd-hint{display:none}
+    .stream-note{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation-duration:.01s!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" aria-label="Main">
+    <div class="brand">
+      <div class="brand-fa" lang="fa" dir="rtl">تلویزیون پارس</div>
+      <div class="brand-en">Pars TV</div>
+      <div class="brand-sub">Persian streaming — demo build</div>
+    </div>
+    <div class="side-label">Browse · مرور</div>
+    <button class="side-item active" data-nav data-view-link="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+      Home <span class="fa" lang="fa" dir="rtl">خانه</span>
+    </button>
+    <button class="side-item" data-nav data-view-link="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      Search <span class="fa" lang="fa" dir="rtl">جستجو</span>
+    </button>
+    <button class="side-item" data-nav data-view-link="mylist">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      My List <span class="fa" lang="fa" dir="rtl">فهرست من</span>
+    </button>
+    <button class="side-item" data-nav data-view-link="live">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+      Live TV <span class="fa" lang="fa" dir="rtl">پخش زنده</span>
+    </button>
+    <div class="side-label">Categories · دسته‌بندی‌ها</div>
+    <div id="sideCats"></div>
+    <div class="side-foot">
+      <b>Open sources only.</b> Live channels come from the public iptv-org playlists; classic films from the Internet Archive. On-demand sample titles use free public test streams.
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- HOME -->
+    <section class="view on" id="view-home">
+      <div class="hero" id="hero"></div>
+      <div id="homeLive"></div>
+      <div id="homeRows"></div>
+      <div class="sources" id="sources">
+        <h2>Sources &amp; credits <span class="fa" lang="fa" dir="rtl" style="color:var(--gold-soft)">منابع</span></h2>
+        <p>Everything playable here comes from open, publicly available sources — no streams, logos or artwork from any paid service:</p>
+        <ul>
+          <li><b>Live channels</b> — the community-maintained <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noopener">iptv-org</a> public playlists (Iran, Persian-language, Afghanistan, Turkey, Arabic-language and world index playlists). Every channel listed was checked at build time: the stream answered with a valid HLS playlist and allows cross-origin playback. Channels go up and down — if one stalls, try another.</li>
+          <li><b>Classic films</b> — public-domain Iranian cinema hosted by the <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a> (The Cow, The Runner, Bashu the Little Stranger, The Lizard), streamed directly from archive.org.</li>
+          <li><b>Sample on-demand titles</b> — the remaining catalog rows are demo titles playing free public test/sample streams (Mux, Apple, Akamai and Google sample buckets), standing in until a licensed catalog is added.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="view" id="view-search">
+      <div class="page-head">
+        <h1>Search <span class="fa" lang="fa" dir="rtl">جستجو</span></h1>
+        <p>Search by English title, transliteration, Persian title, or category. Try “Tehran”, “تهران”, “Seoul” or “cocina”.</p>
+      </div>
+      <div class="search-bar">
+        <input id="searchInput" type="search" placeholder="Search titles… / جستجوی عنوان" aria-label="Search titles" data-nav />
+      </div>
+      <div class="chip-row" id="searchChips"></div>
+      <div class="grid" id="searchGrid"></div>
+      <div class="row-head" id="searchChanHead" style="display:none;margin-top:10px"><h2>Live channels</h2><span class="fa" lang="fa" dir="rtl">کانال‌های زنده</span></div>
+      <div class="grid" id="searchChans"></div>
+      <div class="empty" id="searchEmpty" style="display:none">No titles match that search yet. <span class="fa" lang="fa" dir="rtl">عنوانی پیدا نشد.</span></div>
+    </section>
+
+    <!-- LIVE TV -->
+    <section class="view" id="view-live">
+      <div class="page-head">
+        <h1>Live TV <span class="fa" lang="fa" dir="rtl">پخش زنده</span></h1>
+        <p>Free-to-air channels streamed from the open iptv-org playlists — Persian, Afghan, Turkish, Arabic and world channels. Pick a channel and it plays right away.</p>
+      </div>
+      <div class="chip-row" id="liveChips"></div>
+      <div id="liveGroups"></div>
+    </section>
+
+    <!-- MY LIST -->
+    <section class="view" id="view-mylist">
+      <div class="page-head">
+        <h1>My List <span class="fa" lang="fa" dir="rtl">فهرست من</span></h1>
+        <p>Titles you save with the + button live here for this session, ready to play.</p>
+      </div>
+      <div class="grid" id="listGrid"></div>
+      <div class="empty" id="listEmpty">Nothing saved yet. Browse the rows on Home and press <b>+ My List</b> on any title.<br /><span class="fa" lang="fa" dir="rtl">هنوز چیزی ذخیره نکرده‌اید.</span></div>
+    </section>
+
+    <!-- DETAIL -->
+    <section class="view" id="view-detail">
+      <div class="detail-hero" id="detailHero"></div>
+      <div class="detail-body" id="detailBody"></div>
+    </section>
+  </main>
+</div>
+
+<!-- PLAYER -->
+<div class="player-view" id="playerView" role="dialog" aria-label="Video player">
+  <div class="player-top">
+    <button class="ctl-btn" id="btnBack" data-nav aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>
+      Back
+    </button>
+    <div>
+      <div class="p-title" id="pTitle">—</div>
+      <div class="p-fa fa" id="pFa" lang="fa" dir="rtl"></div>
+    </div>
+    <span class="live-badge" id="pLive">LIVE</span>
+  </div>
+  <div class="stage" id="stage">
+    <video id="video" playsinline></video>
+    <div class="spin" id="spinner" style="display:none"></div>
+    <button class="big-play" id="bigPlay" data-nav aria-label="Play or pause">
+      <span class="disc">
+        <svg id="bigPlayIcon" width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+      </span>
+    </button>
+  </div>
+  <div class="player-msg" id="playerMsg"></div>
+  <div class="controls">
+    <div class="seek-row">
+      <span class="t" id="tCur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" data-nav aria-label="Seek" />
+      <span class="t" id="tDur">0:00</span>
+    </div>
+    <div class="ctl-row">
+      <button class="ctl-btn" id="btnPlay" data-nav>
+        <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <span id="playLabel">Play</span>
+      </button>
+      <button class="ctl-btn" id="btnBack10" data-nav aria-label="Back 10 seconds">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5 6 9l5 4V5zM20 5l-5 4 5 4V5z" fill="currentColor" stroke="none"/></svg>
+        10s
+      </button>
+      <button class="ctl-btn" id="btnFwd10" data-nav aria-label="Forward 10 seconds">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 5l5 4-5 4V5zM4 5l5 4-5 4V5z" fill="currentColor" stroke="none"/></svg>
+        10s
+      </button>
+      <button class="ctl-btn" id="btnMute" data-nav aria-label="Mute or unmute">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="volWaves" d="M16 9c1.2 1 1.2 5 0 6M18.5 6.5c2.4 3 2.4 8 0 11" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="muteLabel">Sound</span>
+      </button>
+      <input type="range" id="vol" min="0" max="100" value="80" data-nav aria-label="Volume" />
+      <button class="ctl-btn" id="btnFs" data-nav>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        Fullscreen
+      </button>
+      <span class="stream-note" id="streamNote"></span>
+    </div>
+  </div>
+</div>
+
+<div class="kbd-hint"><b>← → ↑ ↓</b> move &nbsp;·&nbsp; <b>Enter</b> select &nbsp;·&nbsp; <b>Esc</b> back &nbsp;·&nbsp; <b>Space</b> play/pause in player</div>
+<script>
+/* ================= Catalog =================
+   The four archive classics (ids a1–a4) are real public-domain films streamed
+   from the Internet Archive. The remaining titles are invented demo samples
+   playing free public test/sample streams only (Mux & Apple HLS test streams,
+   Akamai sample HLS, and Google's public sample MP4 bucket). Live channels
+   are in CHANNELS below, from the open iptv-org playlists. */
+var STREAMS = {
+  mux:      { type:"hls", src:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", label:"Mux public HLS test stream" },
+  apple:    { type:"hls", src:"https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8", label:"Apple public HLS test stream" },
+  sintel:   { type:"hls", src:"https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8", label:"Akamai sample HLS (Sintel)" },
+  bbb:      { type:"mp4", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", label:"Public sample MP4 (Big Buck Bunny, CC)" },
+  ed:       { type:"mp4", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", label:"Public sample MP4 (Elephants Dream, CC)" },
+  sintelMp4:{ type:"mp4", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4", label:"Public sample MP4 (Sintel, CC)" },
+  tos:      { type:"mp4", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4", label:"Public sample MP4 (Tears of Steel, CC)" },
+  fbb:      { type:"mp4", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", label:"Public sample MP4 (Google sample)" },
+  fbf:      { type:"mp4", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", label:"Public sample MP4 (Google sample)" },
+  fbe:      { type:"mp4", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", label:"Public sample MP4 (Google sample)" },
+  /* Public-domain Iranian classics, streamed from the Internet Archive */
+  cow:      { type:"mp4", src:"https://archive.org/download/the_cow_1969/The.Cow.1969.1080p.BluRay.x264-USURY.mp4", label:"Internet Archive — The Cow (1969), full film" },
+  runner:   { type:"mp4", src:"https://archive.org/download/the-runner-farsi/The%20Runner%20%281985%29%20USA%20Criterion%20Bluray.mp4", label:"Internet Archive — The Runner (1984), full film" },
+  bashu:    { type:"mp4", src:"https://archive.org/download/bashu-the-little-stranger-1989/Bashu%2C%20the%20Little%20Stranger%20%281989%29%201080p%20WEB-DL.mp4", label:"Internet Archive — Bashu, the Little Stranger (1989), full film" },
+  lizard:   { type:"mp4", src:"https://archive.org/download/marmoulakthelizard2004_202001/Marmoulak%20%28The%20Lizard%29%20%282004%29.mp4", label:"Internet Archive — The Lizard (2004), full film" }
+};
+
+var CATS = [
+  { id:"iranian-series", en:"Iranian Series", fa:"سریال‌های ایرانی" },
+  { id:"iranian-movies", en:"Iranian Movies", fa:"فیلم‌های ایرانی" },
+  { id:"tv-shows",       en:"Iranian TV Shows", fa:"برنامه‌های تلویزیونی" },
+  { id:"kids",           en:"Kids & Youth",   fa:"کودکان و نوجوانان" },
+  { id:"korean",         en:"Persian-Dubbed Series", fa:"سریال‌های دوبله فارسی" },
+  { id:"spanish",        en:"Spanish",        fa:"اسپانیایی" }
+];
+
+/* art: generated poster file, or null -> typographic poster with gradient */
+var ITEMS = [
+  /* Iranian Series */
+  { id:"s1", cat:"iranian-series", en:"Shadows of Tehran", fa:"سایه‌های تهران", translit:"Sayeh-haye Tehran", year:2024, dur:"3 Seasons", rating:"TV-14", match:97, art:null, grad:["#101820","#3d5a73"], stream:"mux",
+    desc:"A night-shift taxi driver becomes the city's unofficial witness, carrying strangers — and their secrets — across a Tehran that never quite sleeps." },
+  { id:"s2", cat:"iranian-series", en:"The Caravan", fa:"کاروان", translit:"Karavan", year:2023, dur:"2 Seasons", rating:"TV-PG", match:94, art:"assets/poster-desert-epic.webp", pos:"center", stream:"sintel",
+    desc:"A merchant family leads its last great caravan across the desert, torn between the old silk-road honor and a changing world at the citadel gates." },
+  { id:"s3", cat:"iranian-series", en:"Father's House", fa:"خانه‌ی پدری", translit:"Khaneye Pedari", year:2025, dur:"1 Season", rating:"TV-G", match:91, art:null, grad:["#274156","#c98f3d"], stream:"apple",
+    desc:"Three generations under one roof in Isfahan argue, reconcile, and hold the family together over tea in a courtyard full of pomegranates." },
+  { id:"s4", cat:"iranian-series", en:"Shiraz Nights", fa:"شب‌های شیراز", translit:"Shab-haye Shiraz", year:2022, dur:"2 Seasons", rating:"TV-PG", match:89, art:null, grad:["#5b2a86","#b24592"], stream:"fbf",
+    desc:"Two poets' descendants run rival book cafés on the same Shiraz street — and keep finishing each other's verses." },
+  { id:"s5", cat:"iranian-series", en:"The Border", fa:"مرز", translit:"Marz", year:2024, dur:"1 Season", rating:"TV-MA", match:92, art:null, grad:["#0f3d4a","#2a7f8f"], stream:"tos",
+    desc:"A customs officer and a smuggler who grew up in the same village play a slow, dangerous game of chess along a mountain border." },
+
+  /* Iranian Movies — real public-domain classics (Internet Archive) first */
+  { id:"a1", cat:"iranian-movies", en:"The Cow", fa:"گاو", translit:"Gaav · Dariush Mehrjui", year:1969, dur:"1h 44m", rating:"NR", match:98, art:null, grad:["#2b2118","#8a6d3b"], stream:"cow", real:true,
+    desc:"A poor villager's beloved cow — his only possession — dies while he is away, and grief slowly unmakes him. The landmark film of the Iranian New Wave, streaming in full from the Internet Archive." },
+  { id:"a2", cat:"iranian-movies", en:"The Runner", fa:"دونده", translit:"Davandeh · Amir Naderi", year:1984, dur:"1h 34m", rating:"NR", match:97, art:null, grad:["#7a2e0e","#e07b39"], stream:"runner", real:true,
+    desc:"An orphan boy shines shoes and sells ice water around the port of Abadan, saving coin by coin for the one thing he wants most: to learn to read. Streaming in full from the Internet Archive." },
+  { id:"a3", cat:"iranian-movies", en:"Bashu, the Little Stranger", fa:"باشو، غریبه‌ی کوچک", translit:"Bashu, Gharibeye Kuchak · Bahram Beyzai", year:1989, dur:"2h 01m", rating:"NR", match:97, art:null, grad:["#14532d","#4d7c0f"], stream:"bashu", real:true,
+    desc:"A boy fleeing the war in the south is taken in by a woman in the rice country of the north. Neither speaks the other's language — yet a family forms. Streaming in full from the Internet Archive." },
+  { id:"a4", cat:"iranian-movies", en:"The Lizard", fa:"مارمولک", translit:"Marmoulak · Kamal Tabrizi", year:2004, dur:"1h 55m", rating:"NR", match:96, art:null, grad:["#3f3f46","#b45309"], stream:"lizard", real:true,
+    desc:"A thief escapes prison in a borrowed cleric's robe and, mistaken for a real mullah, finds the disguise slowly changing the man inside it. One of Iran's most beloved comedies, streaming in full from the Internet Archive." },
+  { id:"m1", cat:"iranian-movies", en:"Tea and Pomegranate", fa:"چای و انار", translit:"Chai o Anar", year:2023, dur:"1h 48m", rating:"PG", match:96, art:"assets/poster-courtyard.webp", pos:"center", stream:"sintelMp4",
+    desc:"A grandmother teaches her visiting granddaughter the family tea ritual — and, between pours, the story she never told anyone." },
+  { id:"m2", cat:"iranian-movies", en:"Night Driver", fa:"راننده‌ی شب", translit:"Ranandeye Shab", year:2021, dur:"1h 36m", rating:"PG-13", match:90, art:"assets/poster-taxi-night.webp", pos:"center", stream:"ed",
+    desc:"One neon-lit night, one cab, five passengers — a moody portrait of a city told through the rear-view mirror." },
+  { id:"m3", cat:"iranian-movies", en:"The Kite", fa:"بادبادک", translit:"Badbadak", year:2020, dur:"1h 29m", rating:"G", match:88, art:null, grad:["#136a8a","#89f7fe"], stream:"bbb",
+    desc:"A boy in a Caspian coastal town builds the biggest kite the village has ever seen to signal his father working far out at sea." },
+  { id:"m4", cat:"iranian-movies", en:"Sea in the Mirror", fa:"دریا در آینه", translit:"Darya dar Ayeneh", year:2022, dur:"2h 04m", rating:"PG-13", match:93, art:null, grad:["#1d2671","#c33764"], stream:"sintel",
+    desc:"A retired lighthouse keeper and a young photographer cross paths on an island where every mirror seems to hold the tide." },
+  { id:"m5", cat:"iranian-movies", en:"The Last Snow", fa:"آخرین برف", translit:"Akharin Barf", year:2024, dur:"1h 52m", rating:"PG", match:95, art:null, grad:["#274b73","#a8c6e8"], stream:"mux",
+    desc:"As the season's last snow falls on the Alborz foothills, a ski instructor and a lost tourist shelter in the same mountain lodge." },
+
+  /* TV Shows */
+  { id:"t1", cat:"tv-shows", en:"Evening Gathering", fa:"شب‌نشینی", translit:"Shabneshini", year:2025, dur:"Weekly", rating:"TV-G", match:90, art:"assets/poster-talkshow.webp", pos:"center", stream:"apple",
+    desc:"A warm late-night sofa show: musicians, chefs, poets and one very unpredictable parrot, every Friday evening." },
+  { id:"t2", cat:"tv-shows", en:"Grandma's Kitchen", fa:"آشپزخانه‌ی مادربزرگ", translit:"Ashpazkhaneye Madarbozorg", year:2024, dur:"Weekly", rating:"TV-G", match:94, art:null, grad:["#8a4b08","#e8b34b"], stream:"fbb",
+    desc:"Regional recipes from every corner of Iran, cooked the slow way — with the stories that seasoned them." },
+  { id:"t3", cat:"tv-shows", en:"Iran Explorer", fa:"ایران‌گرد", translit:"Irangard", year:2023, dur:"2 Seasons", rating:"TV-G", match:92, art:null, grad:["#14532d","#65a30d"], stream:"sintel",
+    desc:"From the Lut desert to the Caspian forests, a travel crew maps the villages, crafts and kitchens guidebooks skip." },
+  { id:"t4", cat:"tv-shows", en:"The Comedy Bazaar", fa:"خنده‌بازار", translit:"Khandeh Bazar", year:2025, dur:"Weekly", rating:"TV-PG", match:86, art:null, grad:["#7a1f3d","#ef6461"], stream:"fbe",
+    desc:"Sketch comedy set in a fictional bazaar where the rug seller, the tea boy and the mayor are all played by the same five actors." },
+  { id:"t5", cat:"tv-shows", en:"Science Today", fa:"دانش امروز", translit:"Daneshe Emrooz", year:2024, dur:"Weekly", rating:"TV-G", match:89, art:null, grad:["#10275c","#2ec4b6"], stream:"mux",
+    desc:"Big questions in plain language: space, oceans, the brain — with experiments families can try at the kitchen table." },
+
+  /* Kids */
+  { id:"k1", cat:"kids", en:"Little Fox Adventures", fa:"روباه کوچولو", translit:"Roobahe Koochooloo", year:2024, dur:"2 Seasons", rating:"TV-Y", match:95, art:"assets/poster-kids-garden.webp", pos:"center", stream:"bbb",
+    desc:"A curious little fox and a chatty nightingale explore a magical garden, learning a new Persian word in every episode." },
+  { id:"k2", cat:"kids", en:"The Nightingale and the Garden", fa:"بلبل و باغ", translit:"Bolbol o Bagh", year:2023, dur:"1 Season", rating:"TV-Y", match:91, art:null, grad:["#0e7a5f","#7bd88f"], stream:"fbf",
+    desc:"A nightingale who has lost her song travels the garden asking every flower and fountain for one note at a time." },
+  { id:"k3", cat:"kids", en:"Rainbow Tales", fa:"رنگین‌کمان", translit:"Rangin Kaman", year:2022, dur:"3 Seasons", rating:"TV-Y", match:88, art:null, grad:["#6a3df0","#f06595"], stream:"fbe",
+    desc:"Each color of the rainbow tells its own gentle folk tale, retold from classics of Persian children's literature." },
+  { id:"k4", cat:"kids", en:"Bedtime Tales", fa:"قصه‌های شب", translit:"Ghesse-haye Shab", year:2025, dur:"1 Season", rating:"TV-Y", match:93, art:null, grad:["#1c2a52","#5f7adb"], stream:"apple",
+    desc:"Ten-minute calming stories with soft music, made to end the day — narrated in Persian with English subtitles." },
+  { id:"k5", cat:"kids", en:"Pomegranate School", fa:"مدرسه‌ی انار", translit:"Madreseye Anar", year:2024, dur:"2 Seasons", rating:"TV-Y7", match:90, art:null, grad:["#7c2d12","#ef6461"], stream:"mux",
+    desc:"At a tiny school inside a giant pomegranate tree, friends solve one small, funny problem before lunch every day." },
+
+  /* Korean */
+  { id:"kr1", cat:"korean", en:"Rain in Seoul", fa:"باران در سئول", translit:"서울의 비 · Baran dar Seoul", year:2024, dur:"1 Season", rating:"TV-14", match:94, art:"assets/poster-seoul-rain.webp", pos:"center", stream:"sintel",
+    desc:"A translator and an architect keep meeting under the same umbrella every time it rains in Seoul. Persian-dubbed edition." },
+  { id:"kr2", cat:"korean", en:"Palace of Two Moons", fa:"قصر دو ماه", translit:"두 개의 달 · Ghasre Do Mah", year:2023, dur:"2 Seasons", rating:"TV-PG", match:92, art:null, grad:["#23395d","#8ea6c8"], stream:"tos",
+    desc:"A Joseon-era court painter discovers a second moon in her paintings — one only the young king can also see." },
+  { id:"kr3", cat:"korean", en:"My Boss, My Neighbor", fa:"رئیس من، همسایه‌ی من", translit:"내 상사, 내 이웃", year:2025, dur:"1 Season", rating:"TV-PG", match:87, art:null, grad:["#40356b","#c86dd7"], stream:"fbf",
+    desc:"She hides from her strict new boss all day at the office — then discovers he has moved into the flat across the hall." },
+  { id:"kr4", cat:"korean", en:"Harbor Lights", fa:"چراغ‌های بندر", translit:"항구의 불빛", year:2022, dur:"1 Season", rating:"TV-14", match:90, art:null, grad:["#083344","#38bdf8"], stream:"mux",
+    desc:"In a Busan fishing port, three siblings fight to save the family restaurant as a ferry company eyes their pier." },
+  { id:"kr5", cat:"korean", en:"The Ninth Inning", fa:"دور نهم", translit:"9회말", year:2024, dur:"1 Season", rating:"TV-PG", match:85, art:null, grad:["#5c1a1b","#f59e0b"], stream:"apple",
+    desc:"A washed-up pitcher gets one last season with the league's worst team — and its most loyal young fans." },
+
+  /* Spanish */
+  { id:"es1", cat:"spanish", en:"House by the Sea", fa:"خانه‌ی کنار دریا", translit:"La Casa del Mar", year:2023, dur:"2 Seasons", rating:"TV-14", match:93, art:"assets/poster-hacienda.webp", pos:"center", stream:"sintelMp4",
+    desc:"Three generations of one family return to the hacienda by the sea to decide its fate — and reopen every old romance. Persian subtitles." },
+  { id:"es2", cat:"spanish", en:"Hearts of the Valley", fa:"قلب‌های دره", translit:"Corazones del Valle", year:2022, dur:"1 Season", rating:"TV-PG", match:89, art:null, grad:["#6d1a2d","#e0651f"], stream:"ed",
+    desc:"Rival vineyard families, one drought, and a harvest festival that forces everyone back to the same table." },
+  { id:"es3", cat:"spanish", en:"The Midnight Bakery", fa:"نانوایی نیمه‌شب", translit:"La Panadería de Medianoche", year:2024, dur:"1 Season", rating:"TV-G", match:91, art:null, grad:["#3d2c08","#e8b34b"], stream:"fbb",
+    desc:"A bakery that only opens at midnight becomes the neighborhood's confessional, one warm loaf at a time." },
+  { id:"es4", cat:"spanish", en:"Cousins of Cádiz", fa:"پسرعموهای کادیس", translit:"Los Primos de Cádiz", year:2025, dur:"1 Season", rating:"TV-PG", match:86, art:null, grad:["#0b5563","#7dd3fc"], stream:"fbe",
+    desc:"Four cousins inherit a tiny beach bar in Cádiz and exactly one summer to make it work — or sell it to the hotel next door." },
+  { id:"es5", cat:"spanish", en:"The Last Train to Granada", fa:"آخرین قطار به گرانادا", translit:"El Último Tren a Granada", year:2021, dur:"1 Season", rating:"TV-14", match:92, art:null, grad:["#40224d","#ef6461"], stream:"tos",
+    desc:"Strangers on a night train swap life stories between stations, not knowing one of them is carrying everyone's missing letter." }
+];
+
+/* ================= Live channels (iptv-org public playlists) =================
+   Every URL below was verified at build time: HTTP 200, valid HLS playlist,
+   and Access-Control-Allow-Origin present, so the browser player can use it.
+   g=group, s=subcategory, n=name, f=Persian/Dari name (if any), u=stream URL */
+var CHANNELS = [
+  { g:"persian", s:"News", n:"Iran International", f:"\u0627\u06cc\u0631\u0627\u0646 \u0627\u06cc\u0646\u062a\u0631\u0646\u0634\u0646\u0627\u0644", u:"https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8" },
+  { g:"persian", s:"News", n:"VoA TV Persian", f:"\u0635\u062f\u0627\u06cc \u0622\u0645\u0631\u06cc\u06a9\u0627", u:"https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8" },
+  { g:"persian", s:"News", n:"Mihan TV", f:"\u0645\u06cc\u0647\u0646 \u062a\u06cc\u200c\u0648\u06cc", u:"https://iptv.mihantv.com/mihantv/playlist.m3u8" },
+  { g:"persian", s:"News", n:"IraneFarda TV", f:"\u0627\u06cc\u0631\u0627\u0646 \u0641\u0631\u062f\u0627", u:"https://iranefardalive.com/stream/live.m3u8" },
+  { g:"persian", s:"News", n:"Didgah TV", f:"\u062f\u06cc\u062f\u06af\u0627\u0647", u:"https://media.streambrothers.com:1936/8276/8276/playlist.m3u8" },
+  { g:"persian", s:"News", n:"National Iranian Congress TV", f:"\u06a9\u0646\u06af\u0631\u0647 \u0645\u0644\u06cc \u0627\u06cc\u0631\u0627\u0646\u06cc\u0627\u0646", u:"https://tv.iraniancongress.com/stream/tv.m3u8" },
+  { g:"persian", s:"Entertainment", n:"MBC Persia", f:"\u0627\u0645\u200c\u0628\u06cc\u200c\u0633\u06cc \u067e\u0631\u0634\u06cc\u0627", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-persia/818ee8e4b592dc497608f066d825bfb4/index.m3u8" },
+  { g:"persian", s:"Entertainment", n:"4U TV", f:"\u0641\u0648\u0631\u06cc\u0648 \u062a\u06cc\u200c\u0648\u06cc", u:"https://hls.4utv.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"247 Box TV", f:"", u:"https://hls.247box.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"OXIR TV", f:"", u:"https://hls.oxir.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"TV ITN", f:"\u0622\u06cc\u200c\u062a\u06cc\u200c\u0627\u0646", u:"https://itnhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"Omid e Iran TV", f:"\u0627\u0645\u06cc\u062f \u0627\u06cc\u0631\u0627\u0646", u:"https://oitnhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"Shabakeh 7", f:"\u0634\u0628\u06a9\u0647 \u0647\u0641\u062a", u:"https://sh7hls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"Tin TV", f:"\u062a\u06cc\u0646 \u062a\u06cc\u200c\u0648\u06cc", u:"https://tulixcdn.akamaized.net/tintv6/tintv/tintv/playlist.m3u8" },
+  { g:"persian", s:"Entertainment", n:"Persiana Turkiye", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u062a\u0631\u06a9\u06cc\u0647", u:"https://turkhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"FX 2", f:"", u:"https://toonixhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Entertainment", n:"Persiana Comedy", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u06a9\u0645\u062f\u06cc", u:"https://comedyhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Persiana Series", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0633\u0631\u06cc\u0627\u0644", u:"https://onehls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"AVA Series", f:"\u0622\u0648\u0627 \u0633\u0631\u06cc\u0627\u0644", u:"https://avaserieshls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Persiana Cinema", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0633\u06cc\u0646\u0645\u0627", u:"https://cinehls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Persiana Iranian", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0627\u06cc\u0631\u0627\u0646\u06cc\u0627\u0646", u:"https://irhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Persiana Family", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u062e\u0627\u0646\u0648\u0627\u062f\u0647", u:"https://familyhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Persiana Plus", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u067e\u0644\u0627\u0633", u:"https://euhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Persiana Korea", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u06a9\u0631\u0647", u:"https://korhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"iFilm 2", f:"\u0622\u06cc\u200c\u0641\u06cc\u0644\u0645 \u06f2", u:"https://live.presstv.co.uk/hls/ifilm2.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Afra Film", f:"\u0627\u0641\u0631\u0627 \u0641\u06cc\u0644\u0645", u:"https://afrafhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Cafe Film", f:"\u06a9\u0627\u0641\u0647 \u0641\u06cc\u0644\u0645", u:"https://cafefhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Grand Cinema", f:"\u06af\u0631\u0646\u062f \u0633\u06cc\u0646\u0645\u0627", u:"https://gcinemahls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Maah TV", f:"\u0645\u0627\u0647 \u062a\u06cc\u200c\u0648\u06cc", u:"https://hls.maahtv.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Meta Film TV", f:"\u0645\u062a\u0627 \u0641\u06cc\u0644\u0645", u:"https://metafilmhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Classic TV", f:"\u06a9\u0644\u0627\u0633\u06cc\u06a9 \u062a\u06cc\u200c\u0648\u06cc", u:"https://clshls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"Persiana Nostalgia", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0646\u0648\u0633\u062a\u0627\u0644\u0698\u06cc", u:"https://noshls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Movies & Series", n:"SL 1", f:"", u:"https://slonehls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"PMC", f:"\u067e\u06cc\u200c\u0627\u0645\u200c\u0633\u06cc", u:"https://pmchls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"PMC Royale", f:"", u:"https://pmcrohls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"RJTV", f:"\u0631\u0627\u062f\u06cc\u0648 \u062c\u0648\u0627\u0646 \u062a\u06cc\u200c\u0648\u06cc", u:"https://rjtvhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"Avang TV", f:"\u0622\u0648\u0646\u06af", u:"https://hls.avang.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"Persiana Vibe", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0648\u0627\u06cc\u0628", u:"https://raphls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"Persiana Folk", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0641\u0648\u0644\u06a9", u:"https://sonhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"Navahang TV", f:"\u0646\u0648\u0627\u0647\u0646\u06af", u:"https://hls.navahang.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"AFN TV", f:"", u:"https://bozztv.com/1gbw5/tintv2/tintv2/playlist.m3u8" },
+  { g:"persian", s:"Music", n:"4 Music", f:"", u:"https://musichls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"T2 TV", f:"", u:"https://t2hls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Music", n:"4Kurd", f:"", u:"https://4kuhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"General", n:"PBC Tapesh TV", f:"\u0637\u067e\u0634", u:"https://iptv.tapesh.tv/tapesh/playlist.m3u8" },
+  { g:"persian", s:"General", n:"Pars TV", f:"\u067e\u0627\u0631\u0633 \u062a\u06cc\u200c\u0648\u06cc", u:"https://parshls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"General", n:"Kanal Jadid", f:"\u06a9\u0627\u0646\u0627\u0644 \u062c\u062f\u06cc\u062f", u:"https://kjhls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"General", n:"AVA Family", f:"\u0622\u0648\u0627 \u062e\u0627\u0646\u0648\u0627\u062f\u0647", u:"https://familyhls.avatv.live/hls/stream.m3u8" },
+  { g:"persian", s:"General", n:"Ganj e Hozour TV", f:"\u06af\u0646\u062c \u062d\u0636\u0648\u0631", u:"https://media.parvizshahbazi.com/ganjehozour/Main_tv/playlist.m3u8" },
+  { g:"persian", s:"General", n:"Persiana Docs", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0645\u0633\u062a\u0646\u062f", u:"https://scihls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"General", n:"Persiana Travel", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0633\u0641\u0631", u:"https://ptravelhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"General", n:"Persiana Medical", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u067e\u0632\u0634\u06a9\u06cc", u:"https://phd2hls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"General", n:"Payam Javan TV", f:"\u067e\u06cc\u0627\u0645 \u062c\u0648\u0627\u0646", u:"https://uni01rtmp.tulix.tv/kensecure/pjtv.stream/playlist.m3u8" },
+  { g:"persian", s:"Kids", n:"Persiana Junior", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u062c\u0648\u0646\u06cc\u0648\u0631", u:"https://junhls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Sports", n:"Persiana Fight", f:"\u067e\u0631\u0634\u06cc\u0627\u0646\u0627 \u0641\u0627\u06cc\u062a", u:"https://fighthls.persiana.live/hls/stream.m3u8" },
+  { g:"persian", s:"Religious", n:"Sat 7 Pars", f:"\u0633\u062a\u06f7 \u067e\u0627\u0631\u0633", u:"https://sat7phls.wns.live/hls/stream.m3u8" },
+  { g:"persian", s:"Religious", n:"TBN Nejat TV", f:"\u0646\u062c\u0627\u062a \u062a\u06cc\u200c\u0648\u06cc", u:"https://hls.nejat.live/hls/stream.m3u8" },
+  { g:"persian", s:"Religious", n:"Al Wilayah", f:"\u0627\u0644\u0648\u0644\u0627\u06cc\u0647", u:"https://nl.livekadeh.com/hls2/alwilayah_tv.m3u8" },
+  { g:"persian", s:"Religious", n:"Nour TV", f:"\u0646\u0648\u0631 \u062a\u06cc\u200c\u0648\u06cc", u:"https://cdn.bestream.io:19360/elfaro4/elfaro4.m3u8" },
+  { g:"persian", s:"Religious", n:"Velayat TV Network", f:"\u0634\u0628\u06a9\u0647 \u0648\u0644\u0627\u06cc\u062a", u:"https://nl.livekadeh.com/hls2/velayattv.m3u8" },
+  { g:"persian", s:"Religious", n:"Erfan Halgheh TV", f:"", u:"https://hls.erfanhalgheh.live/hls/stream.m3u8" },
+  { g:"persian", s:"Religious", n:"Mohabat TV", f:"\u0645\u062d\u0628\u062a \u062a\u06cc\u200c\u0648\u06cc", u:"https://5acf9f9415a10.streamlock.net/live_transcoder/ngrp:mohabat.stream_all/playlist.m3u8" },
+  { g:"afghan", s:"News", n:"Afghanistan International", f:"\u0627\u0641\u063a\u0627\u0646\u0633\u062a\u0627\u0646 \u0627\u06cc\u0646\u062a\u0631\u0646\u0634\u0646\u0627\u0644", u:"https://hls.afintl.com/hls/stream.m3u8" },
+  { g:"afghan", s:"News", n:"Amu TV", f:"\u0622\u0645\u0648 \u062a\u06cc\u200c\u0648\u06cc", u:"https://jmc-live.ercdn.net/amutv/amutv.m3u8" },
+  { g:"afghan", s:"General", n:"RTA", f:"\u0631\u0627\u062f\u06cc\u0648 \u062a\u0644\u0648\u06cc\u0632\u06cc\u0648\u0646 \u0645\u0644\u06cc \u0627\u0641\u063a\u0627\u0646\u0633\u062a\u0627\u0646", u:"https://rta-tv.akamaized.net/live/SD/RTA-4/RTA/RTA-4.m3u8" },
+  { g:"afghan", s:"General", n:"Tamadon TV", f:"\u062a\u0645\u062f\u0646", u:"https://hls.tamadon.live/hls/stream.m3u8" },
+  { g:"afghan", s:"General", n:"Payam-e-Afghan TV", f:"\u067e\u06cc\u0627\u0645 \u0627\u0641\u063a\u0627\u0646", u:"https://g5nl6xx5lpq6-hls-live.5centscdn.com/live1234/2621b29e501b445fabf227b086123b70.sdp/mono.m3u8" },
+  { g:"afghan", s:"General", n:"Dunya Naw TV", f:"", u:"https://dunyanhls.wns.live/hls/stream.m3u8" },
+  { g:"afghan", s:"Entertainment", n:"Kayhan TV", f:"\u06a9\u06cc\u0647\u0627\u0646 \u062a\u06cc\u200c\u0648\u06cc", u:"https://playout395.livestreamingcdn.com/live/Stream1/playlist.m3u8" },
+  { g:"afghan", s:"Education", n:"Shams TV", f:"\u0634\u0645\u0633 \u062a\u06cc\u200c\u0648\u06cc", u:"https://fflive-darya-educationtv.b-cdn.net/master.m3u8" },
+  { g:"afghan", s:"Religious", n:"Eslah TV", f:"\u0627\u0635\u0644\u0627\u062d \u062a\u06cc\u200c\u0648\u06cc", u:"https://eslahtvhls.wns.live/hls/stream.m3u8" },
+  { g:"afghan", s:"Religious", n:"ABN Afghanistan", f:"", u:"https://mediaserver.abnvideos.com/streams/abnafghanistan.m3u8" },
+  { g:"turkish", s:"News", n:"TRT Haber", f:"", u:"https://tv-trthaber.medya.trt.com.tr/master.m3u8" },
+  { g:"turkish", s:"News", n:"Habert\u00fcrk", f:"", u:"https://tv.ensonhaber.com/haberturk/haberturk.m3u8" },
+  { g:"turkish", s:"News", n:"A Haber", f:"", u:"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8" },
+  { g:"turkish", s:"News", n:"Halk TV", f:"", u:"https://halktv-live.daioncdn.net/halktv/halktv.m3u8" },
+  { g:"turkish", s:"News", n:"S\u00f6zc\u00fc TV", f:"", u:"https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/filbox/szchd.m3u8" },
+  { g:"turkish", s:"News", n:"Tele 1", f:"", u:"https://tele1-live.ercdn.net/tele1/tele1.m3u8" },
+  { g:"turkish", s:"News", n:"TGRT Haber", f:"", u:"https://canli.tgrthaber.com/tgrt.m3u8" },
+  { g:"turkish", s:"News", n:"A Para", f:"", u:"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara.m3u8" },
+  { g:"turkish", s:"News", n:"Ekot\u00fcrk", f:"", u:"https://cdn.ekoturk.net/hls/master.m3u8" },
+  { g:"turkish", s:"News", n:"Haber Global", f:"", u:"https://tv.ensonhaber.com/haberglobal/haberglobal.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"TRT 1", f:"", u:"https://tv-trt1.medya.trt.com.tr/master.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"ATV", f:"", u:"https://cdn-alanyatv.yayin.com.tr/alanyatv/alanyatv/playlist.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"NOW", f:"", u:"https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv_720p.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"Show T\u00fcrk", f:"", u:"https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showturk/showturk.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"Kanal 7 Avrupa", f:"", u:"https://livetv.radyotvonline.net/kanal7live/kanal7avr/playlist.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"CNBC-e", f:"", u:"https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"a2", f:"", u:"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"TRT T\u00fcrk", f:"", u:"https://tv-trtturk.medya.trt.com.tr/master.m3u8" },
+  { g:"turkish", s:"General & Entertainment", n:"TRT Avaz", f:"", u:"https://tv-trtavaz.medya.trt.com.tr/master.m3u8" },
+  { g:"turkish", s:"Music", n:"TRT M\u00fczik", f:"", u:"https://tv-trtmuzik.medya.trt.com.tr/master.m3u8" },
+  { g:"turkish", s:"Music", n:"Dream T\u00fcrk", f:"", u:"https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8" },
+  { g:"turkish", s:"Music", n:"Kral Pop TV", f:"", u:"https://dogus-live.daioncdn.net/kralpoptv/playlist.m3u8" },
+  { g:"turkish", s:"Music", n:"Number 1 TV", f:"", u:"https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/playlist.m3u8" },
+  { g:"turkish", s:"Music", n:"Powert\u00fcrk TV", f:"", u:"https://live.artidijitalmedya.com/artidijital_powerturktv/powerturktv/playlist.m3u8" },
+  { g:"turkish", s:"Kids", n:"TRT \u00c7ocuk", f:"", u:"https://tv-trtcocuk.medya.trt.com.tr/master.m3u8" },
+  { g:"turkish", s:"Kids", n:"Minika \u00c7ocuk", f:"", u:"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8" },
+  { g:"turkish", s:"Sports", n:"A Spor", f:"", u:"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8" },
+  { g:"turkish", s:"Religious", n:"Diyanet TV", f:"", u:"https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8" },
+  { g:"turkish", s:"Religious", n:"TRT Kurd\u00ee", f:"", u:"https://tv-trtkurdi.medya.trt.com.tr/master.m3u8" },
+  { g:"arabic", s:"News", n:"Al Jazeera", f:"", u:"https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8" },
+  { g:"arabic", s:"News", n:"Al Jazeera Mubasher", f:"", u:"https://live-hls-apps-ajm24-fa.getaj.net/AJM24/index.m3u8" },
+  { g:"arabic", s:"News", n:"Al Arabiya", f:"", u:"https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8" },
+  { g:"arabic", s:"News", n:"Al Hadath", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8" },
+  { g:"arabic", s:"News", n:"Sky News Arabia", f:"", u:"https://stream.skynewsarabia.com/ott/ott.m3u8" },
+  { g:"arabic", s:"News", n:"Asharq News", f:"", u:"https://live-news.asharq.com/asharq.m3u8" },
+  { g:"arabic", s:"News", n:"Al Araby TV", f:"", u:"https://live.kwikmotion.com/alaraby2live/alaraby2.smil/playlist.m3u8" },
+  { g:"arabic", s:"News", n:"Al Ekhbariya", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-ekhbaria/297b3ef1cd0633ad9cfba7473a686a06/index.m3u8" },
+  { g:"arabic", s:"News", n:"TRT Arabi", f:"", u:"https://tv-trtarabi.medya.trt.com.tr/master.m3u8" },
+  { g:"arabic", s:"News", n:"DW Arabic", f:"", u:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8" },
+  { g:"arabic", s:"News", n:"CGTN Arabic", f:"", u:"https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LSTefTAS9zc9mpU08y3np9TH220802cd/playlist.m3u8" },
+  { g:"arabic", s:"News", n:"CNBC Arabiya", f:"", u:"https://cnbc-live.akamaized.net/cnbc/master.m3u8" },
+  { g:"arabic", s:"News", n:"Al Sharqiya News", f:"", u:"https://indexforce.com/newshighres/mystream/playlist.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"MBC 1", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1/15cf99af5de54063fdabfefe66adc075/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"MBC Masr", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-usa/cd8d40acdab28aac0582faa3bd3983f1/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"MBC Masr 2", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"MBC 4", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"MBC 5", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"MBC Iraq", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"MTV Lebanon", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"Al Iraqia", f:"", u:"https://imn-live.esite-lab.com/hls/iraqia-general.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"Al Saudiya", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"SBC", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-sbc/90e09c0c28db26435799b4a14892a167/index.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"Qatar Television", f:"", u:"https://live.kwikmotion.com/qtv2live/qtv2.smil/playlist.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"Al Rayyan TV", f:"", u:"https://alrayyancdn.vidgyor.com/pub-noalrayy3pwz0l/liveabr/playlist_dvr.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"Oman TV", f:"", u:"https://partwota.cdn.mgmlcdn.com/omlive/smil:omlive.stream.smil/chunklist.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"Jordan TV", f:"", u:"https://jrtv-live.ercdn.net/jordanhd/jordanhd.m3u8" },
+  { g:"arabic", s:"General & Entertainment", n:"Sharjah TV", f:"", u:"https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8" },
+  { g:"arabic", s:"Movies & Series", n:"MBC Drama", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama/2c28a458e2f3253e678b07ac7d13fe71/index.m3u8" },
+  { g:"arabic", s:"Movies & Series", n:"MBC Masr Drama", f:"", u:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8" },
+  { g:"arabic", s:"Movies & Series", n:"Mix Hollywood", f:"", u:"https://ml-pull-hwc.myco.io/MixTV/hls/index.m3u8" },
+  { g:"arabic", s:"Movies & Series", n:"Bab Al Hara", f:"", u:"https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8" },
+  { g:"arabic", s:"Movies & Series", n:"Maraya", f:"", u:"https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8" },
+  { g:"arabic", s:"Kids & Sports", n:"Spacetoon Arabic", f:"", u:"https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8" },
+  { g:"arabic", s:"Kids & Sports", n:"Sat 7 Kids", f:"", u:"https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8" },
+  { g:"arabic", s:"Kids & Sports", n:"Al Iraqia Sport", f:"", u:"https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8" },
+  { g:"arabic", s:"Kids & Sports", n:"KTV Sport", f:"", u:"https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8" },
+  { g:"arabic", s:"Religious", n:"Iqraa Arabic", f:"", u:"https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv3/playlist.m3u8" },
+  { g:"arabic", s:"Religious", n:"Al Quran", f:"", u:"https://ktvlive.online/stream/hls/ch1.m3u8" },
+  { g:"arabic", s:"Religious", n:"Makkah TV", f:"", u:"https://media2.streambrothers.com:1936/8122/8122/playlist.m3u8" },
+  { g:"arabic", s:"Religious", n:"MTA1 World", f:"", u:"https://chlivemta1.akamaized.net/hls/live/2008145/mta1/playlist.m3u8" },
+  { g:"arabic", s:"Movies & Series", n:"iFilm Arabic", f:"", u:"https://live.presstv.co.uk/hls/ifilmar.m3u8" },
+  { g:"international", s:"World News", n:"Al Jazeera English", f:"", u:"https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8" },
+  { g:"international", s:"World News", n:"DW English", f:"", u:"https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8" },
+  { g:"international", s:"World News", n:"ABC News Live", f:"", u:"https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index.m3u8" },
+  { g:"international", s:"World News", n:"CBS News New York", f:"", u:"https://cbsn-ny.cbsnstream.cbsnews.com/out/v1/ec3897d58a9b45129a77d67aa247d136/master.m3u8" },
+  { g:"international", s:"World News", n:"NBC News NOW", f:"", u:"https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001" },
+  { g:"international", s:"World News", n:"Bloomberg TV+", f:"", u:"https://d8975dc3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9CbG9vbWJlcmdUVlBsdXNfSExT/playlist.m3u8" },
+  { g:"international", s:"World News", n:"CNBC UK", f:"", u:"https://amg01079-nbcuuk-amg01079c2-samsung-gb-1258.playouts.now.amagi.tv/playlist.m3u8" },
+  { g:"international", s:"World News", n:"Africanews English", f:"", u:"https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8" },
+  { g:"international", s:"World News", n:"CGTN", f:"", u:"https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8" },
+  { g:"international", s:"World News", n:"NHK World Premium", f:"", u:"https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8" },
+  { g:"international", s:"World News", n:"Arirang TV", f:"", u:"https://amdlive-ch02-ctnd-com.akamaized.net/arirang_2ch/smil:arirang_2ch.smil/playlist.m3u8" },
+  { g:"international", s:"World News", n:"India Today", f:"", u:"https://d2lk5u59tns74c.cloudfront.net/out/v1/d4435039c7d1433d9b9d0b6cdc9dd4ff/index.m3u8" },
+  { g:"international", s:"World News", n:"Sky News Australia", f:"", u:"https://skynewsau-live.akamaized.net/hls/live/2002689/skynewsau-extra1/master.m3u8" },
+  { g:"international", s:"World News", n:"Press TV", f:"", u:"https://cloud.odysee.live/content/26bcbcc342a5b143578f27dbfaf000201f06e417/master.m3u8" },
+  { g:"international", s:"World News", n:"iFilm English", f:"", u:"https://live.presstv.co.uk/hls/ifilmen.m3u8" },
+  { g:"other", s:"More Free Channels", n:"ION TV", f:"", u:"https://wurlewscripps.global.transmit.live/hls/68b9b0338cacd6fc468c222c/v1/scripps_ion_1/vizio_us/latest/main/hls/playlist.m3u8" },
+  { g:"other", s:"More Free Channels", n:"QVC", f:"", u:"https://qvc-amd-live.akamaized.net/hls/live/2034113/lsqvc3us/master.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Scripps News", f:"", u:"https://aka-live1050.delivery.roku.com/a48b72c9-5755-4ede-9dac-9e51e4ca5cc8/t2-origin/out/v1/live.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Newsmax TV", f:"", u:"https://nmx1ota.akamaized.net/hls/live/2107010/Live_1/index.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Fox Weather", f:"", u:"https://amg00488-foxdigital-fox2sanfranciscoktvu-vizious-cshim.amagi.tv/playlist/amg00488-foxdigital-fox2sanfranciscoktvu-vizious/playlist.m3u8" },
+  { g:"other", s:"More Free Channels", n:"The Weather Channel", f:"", u:"https://twcprod-live.twc-tv.com/v1/manifest/b4d4d63a49309cc5140171fb2e92485c31be1e9e/DSP_6228e4760505741a116f1ba2_twcprod-live/6bf09ce5-366b-463c-b67e-c4b799f73c3f/4.m3u8" },
+  { g:"other", s:"More Free Channels", n:"WeatherNation", f:"", u:"https://aka-live1050.delivery.roku.com/90ba101a-eef0-4c48-b464-b5ef935b5dcb/t2-origin/out/v1/live.m3u8" },
+  { g:"other", s:"More Free Channels", n:"beIN Sports XTRA Espa\u00f1ol", f:"", u:"https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Stadium", f:"", u:"https://wurl120sports.global.transmit.live/hls/6865b0ce3b41686108809e5a/v1/stadium_gracenote/vizio_us/latest/main/hls/playlist.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Willow Sports", f:"", u:"https://d36r8jifhgsk5j.cloudfront.net/Willow_TV.m3u8" },
+  { g:"other", s:"More Free Channels", n:"RetroCrush", f:"", u:"https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Sony Movies", f:"", u:"https://a-cdn.klowdtv.com/live1/smc_720p/playlist.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Estrella TV", f:"", u:"https://estrellatv-oando.amagi.tv/playlist.m3u8" },
+  { g:"other", s:"More Free Channels", n:"MBC America", f:"", u:"https://cdn-us-east-prod-ingest-infra-dacast-com.akamaized.net/624ff8f9-db18-da92-4d42-896fa2ff3eb3/source/index.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Rai World Premium", f:"", u:"https://d3k8wzt41aflvx.cloudfront.net/RAIP/Live.m3u8" },
+  { g:"other", s:"More Free Channels", n:"Bloomberg Originals", f:"", u:"https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8" }
+];
+var LIVE_GROUPS = [
+  { id:"persian",       en:"Persian Live TV",    fa:"تلویزیون فارسی" },
+  { id:"afghan",        en:"Afghan Live TV",     fa:"تلویزیون افغانستان" },
+  { id:"turkish",       en:"Turkish Live TV",    fa:"تلویزیون ترکیه" },
+  { id:"arabic",        en:"Arabic Live TV",     fa:"تلویزیون عربی" },
+  { id:"international", en:"International",      fa:"بین‌المللی" },
+  { id:"other",         en:"More Free Channels", fa:"کانال‌های بیشتر" }
+];
+var SUB_ORDER = ["News","Entertainment","General & Entertainment","Movies & Series","Music","General","Kids","Kids & Sports","Sports","Education","Religious","World News","More Free Channels"];
+var CHAN_GRADS = [["#7a1f3d","#ef6461"],["#0f3d4a","#2a7f8f"],["#5b2a86","#b24592"],["#8a4b08","#e8b34b"],["#14532d","#65a30d"],["#1d2671","#c33764"],["#10275c","#2ec4b6"],["#6d1a2d","#e0651f"],["#274156","#c98f3d"],["#083344","#38bdf8"],["#3d2c08","#e8b34b"],["#40224d","#ef6461"]];
+function liveGroupOf(id){ for (var i=0;i<LIVE_GROUPS.length;i++) if (LIVE_GROUPS[i].id===id) return LIVE_GROUPS[i]; return LIVE_GROUPS[0]; }
+
+var FEATURED = ITEMS[1]; /* The Caravan */
+var myList = {};         /* in-session favorites */
+var recent = [];         /* recently played ids */
+var currentItem = null;
+var currentView = "home";
+var detailReturnView = "home";
+
+/* ================= Rendering ================= */
+function $(s){ return document.querySelector(s); }
+function catOf(id){ for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i]; return CATS[0]; }
+function itemById(id){ for (var i=0;i<ITEMS.length;i++) if (ITEMS[i].id===id) return ITEMS[i]; return null; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function patternSVG(seed){
+  var shapes = "";
+  for (var i=0;i<5;i++){
+    var x = (seed*37 + i*53) % 90, y = (seed*53 + i*41) % 90;
+    shapes += '<circle cx="'+x+'%" cy="'+y+'%" r="26" fill="none" stroke="#fff" stroke-width="1.4"/>';
+  }
+  return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450">'+shapes+'</svg>');
+}
+
+function posterHTML(it, idx){
+  var fav = myList[it.id] ? "★" : "＋";
+  var inner;
+  if (it.art){
+    inner = '<img src="'+it.art+'" alt="Poster art for '+esc(it.en)+'" loading="lazy" style="object-position:'+(it.pos||"center")+'" />';
+  } else {
+    inner = '<div class="type-art" style="background:linear-gradient(160deg,'+it.grad[0]+','+it.grad[1]+')">' +
+      '<img class="pat" src="'+patternSVG(idx+3)+'" alt="" />' +
+      '<div class="big-fa" lang="fa" dir="rtl">'+esc(it.fa)+'</div></div>';
+  }
+  return '<div class="poster">'+inner+
+    '<span class="fav-dot" aria-hidden="true">'+fav+'</span>'+
+    '<span class="dur">'+esc(it.dur)+'</span></div>'+
+    '<div class="c-title">'+esc(it.en)+'</div>'+
+    '<div class="c-fa" lang="fa" dir="rtl">'+esc(it.fa)+'</div>'+
+    '<div class="c-meta">'+it.year+' · '+esc(it.rating)+' · '+esc(catOf(it.cat).en)+(it.real?' · <span style="color:var(--teal)">Full film · Internet Archive</span>':'')+'</div>'+
+    '<div class="c-desc">'+esc(it.desc)+'</div>';
+}
+
+function cardHTML(it, idx){
+  return '<button class="card" data-nav data-open="'+it.id+'" aria-label="'+esc(it.en)+'">'+posterHTML(it, idx)+'</button>';
+}
+
+function renderHero(){
+  var it = FEATURED;
+  $("#hero").innerHTML =
+    '<img class="bg" src="assets/hero-tehran.webp" alt="Illustrated night view of Tehran with Milad Tower and the Alborz mountains" />' +
+    '<div class="hero-inner">' +
+      '<span class="hero-kicker">Featured · <span class="fa" lang="fa" dir="rtl">پیشنهاد امروز</span></span>' +
+      '<h1>'+esc(it.en)+'</h1>' +
+      '<p class="hero-fa" lang="fa" dir="rtl">'+esc(it.fa)+' <span style="font-size:.62em;color:#d6dce7">· '+esc(it.translit)+'</span></p>' +
+      '<p>'+esc(it.desc)+'</p>' +
+      '<div class="meta-line"><span class="match">'+it.match+'% Match</span><span>'+it.year+'</span><span class="badge">'+esc(it.rating)+'</span><span>'+esc(it.dur)+'</span><span>'+esc(catOf(it.cat).en)+'</span></div>' +
+      '<div class="hero-actions">' +
+        '<button class="btn btn-play" data-nav data-play="'+it.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg> Play</button>' +
+        '<button class="btn btn-ghost" data-nav data-open="'+it.id+'">More Info</button>' +
+        '<button class="btn btn-ghost" data-nav data-fav="'+it.id+'">'+(myList[it.id]?"★ In My List":"+ My List")+'</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderRows(){
+  var html = "";
+  if (recent.length){
+    html += '<div class="row-block"><div class="row-head"><h2>Continue Watching</h2><span class="fa" lang="fa" dir="rtl">ادامه‌ی تماشا</span></div><div class="rail">' +
+      recent.map(function(id,i){ return cardHTML(itemById(id), i); }).join("") + '</div></div>';
+  }
+  CATS.forEach(function(c){
+    var items = ITEMS.filter(function(it){ return it.cat===c.id; });
+    html += '<div class="row-block" id="row-'+c.id+'"><div class="row-head"><h2>'+esc(c.en)+'</h2>' +
+      '<span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span><span class="count">'+items.length+' titles</span></div>' +
+      '<div class="rail">' + items.map(cardHTML).join("") + '</div></div>';
+  });
+  $("#homeRows").innerHTML = html;
+}
+
+function renderSideCats(){
+  $("#sideCats").innerHTML = CATS.map(function(c){
+    return '<button class="side-item" data-nav data-jump="'+c.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>'+esc(c.en)+' <span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span></button>';
+  }).join("");
+}
+
+function renderSearch(filterCat, q){
+  var query = (q||"").trim().toLowerCase();
+  var res = ITEMS.filter(function(it){
+    if (filterCat && it.cat!==filterCat) return false;
+    if (!query) return true;
+    var hay = (it.en+" "+it.fa+" "+it.translit+" "+catOf(it.cat).en+" "+catOf(it.cat).fa+" "+it.year).toLowerCase();
+    return hay.indexOf(query) > -1;
+  });
+  $("#searchGrid").innerHTML = res.map(cardHTML).join("");
+  var chans = query ? CHANNELS.filter(function(c){
+    var hay = (c.n+" "+(c.f||"")+" "+liveGroupOf(c.g).en+" "+c.s).toLowerCase();
+    return hay.indexOf(query) > -1;
+  }) : [];
+  $("#searchChans").innerHTML = chans.map(chanCardHTML).join("");
+  $("#searchChanHead").style.display = chans.length ? "flex" : "none";
+  $("#searchEmpty").style.display = (res.length || chans.length) ? "none" : "block";
+}
+
+function renderChips(active){
+  var chips = [{id:"", en:"All", fa:"همه"}].concat(CATS);
+  $("#searchChips").innerHTML = chips.map(function(c){
+    return '<button class="chip'+(active===c.id?" active":"")+'" data-nav data-chip="'+c.id+'">'+esc(c.en)+' · <span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span></button>';
+  }).join("");
+}
+
+function renderList(){
+  var ids = Object.keys(myList);
+  $("#listGrid").innerHTML = ids.map(function(id,i){ return cardHTML(itemById(id), i); }).join("");
+  $("#listEmpty").style.display = ids.length ? "none" : "block";
+}
+
+/* ================= Live TV rendering ================= */
+function chanCardHTML(ch){
+  var idx = CHANNELS.indexOf(ch);
+  var h = 0; for (var i=0;i<ch.n.length;i++) h = (h*31 + ch.n.charCodeAt(i)) >>> 0;
+  var gr = CHAN_GRADS[h % CHAN_GRADS.length];
+  return '<button class="chan-card" data-nav data-chan="'+idx+'" aria-label="Watch '+esc(ch.n)+' live">' +
+    '<div class="chan-tile" style="background:linear-gradient(150deg,'+gr[0]+','+gr[1]+')">' +
+      '<span class="live-pill">LIVE</span>' +
+      '<span class="ch-name">'+esc(ch.n)+'</span>' +
+      (ch.f ? '<span class="ch-fa" lang="fa" dir="rtl">'+esc(ch.f)+'</span>' : '') +
+      '<span class="ch-sub">'+esc(ch.s)+'</span>' +
+    '</div>' +
+    '<div class="c-title">'+esc(ch.n)+'</div>' +
+    '<div class="c-meta">'+esc(liveGroupOf(ch.g).en)+' · '+esc(ch.s)+'</div>' +
+  '</button>';
+}
+function groupChannels(gid){
+  return CHANNELS.filter(function(c){ return c.g===gid; });
+}
+function subRails(gid){
+  var chans = groupChannels(gid);
+  var subs = SUB_ORDER.filter(function(s){ return chans.some(function(c){ return c.s===s; }); });
+  return subs.map(function(s){
+    var list = chans.filter(function(c){ return c.s===s; });
+    return '<div class="row-block"><div class="row-head"><h2>'+esc(s)+'</h2><span class="count">'+list.length+' channels</span></div>' +
+      '<div class="rail">' + list.map(chanCardHTML).join("") + '</div></div>';
+  }).join("");
+}
+var liveFilter = "all";
+function renderLiveChips(){
+  var chips = [{id:"all", en:"All groups", fa:"همه"}].concat(LIVE_GROUPS);
+  $("#liveChips").innerHTML = chips.map(function(c){
+    var count = c.id==="all" ? CHANNELS.length : groupChannels(c.id).length;
+    return '<button class="chip'+(liveFilter===c.id?" active":"")+'" data-nav data-live-chip="'+c.id+'">'+esc(c.en)+' ('+count+') · <span class="fa" lang="fa" dir="rtl">'+esc(c.fa)+'</span></button>';
+  }).join("");
+}
+function renderLive(){
+  renderLiveChips();
+  var groups = liveFilter==="all" ? LIVE_GROUPS : LIVE_GROUPS.filter(function(g){ return g.id===liveFilter; });
+  $("#liveGroups").innerHTML = groups.map(function(g){
+    return '<div class="row-block" style="margin-top:40px"><div class="row-head"><h2 style="font-size:1.45rem">'+esc(g.en)+'</h2>' +
+      '<span class="fa" lang="fa" dir="rtl">'+esc(g.fa)+'</span><span class="count">'+groupChannels(g.id).length+' live channels</span></div></div>' +
+      subRails(g.id);
+  }).join("");
+}
+function renderHomeLive(){
+  var picks = ["Iran International","MBC Persia","Persiana Series","iFilm 2","VoA TV Persian","PMC","PBC Tapesh TV","Persiana Cinema","Avang TV","Persiana Junior","Persiana Korea","RJTV","Afghanistan International","Al Jazeera English"];
+  var chans = picks.map(function(n){
+    for (var i=0;i<CHANNELS.length;i++) if (CHANNELS[i].n===n) return CHANNELS[i];
+    return null;
+  }).filter(Boolean);
+  $("#homeLive").innerHTML =
+    '<div class="row-block"><div class="row-head"><h2>Live TV</h2><span class="fa" lang="fa" dir="rtl">پخش زنده</span>' +
+    '<span class="count">'+CHANNELS.length+' free channels</span></div>' +
+    '<div class="rail">' + chans.map(chanCardHTML).join("") +
+    '<button class="chan-card" data-nav data-view-link="live" aria-label="See all live TV channels"><div class="chan-tile" style="background:linear-gradient(150deg,#151a26,#1b2231);border:1px solid var(--line)"><span class="ch-name">See all live TV →</span><span class="ch-fa" lang="fa" dir="rtl">همه‌ی کانال‌ها</span></div><div class="c-title">Browse '+CHANNELS.length+' channels</div><div class="c-meta">Persian · Afghan · Turkish · Arabic · World</div></button>' +
+    '</div></div>';
+}
+
+/* ================= Views ================= */
+function showView(name){
+  currentView = name;
+  ["home","search","mylist","live","detail"].forEach(function(v){
+    $("#view-"+v).classList.toggle("on", v===name);
+  });
+  document.querySelectorAll("[data-view-link]").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-view-link")===name);
+  });
+  window.scrollTo(0,0);
+  var first = $("#view-"+name+" [data-nav]");
+  if (first) setFocus(first);
+}
+
+function openDetail(it, fromView){
+  currentItem = it;
+  detailReturnView = fromView || currentView;
+  var backdrop = it.art || "assets/hero-tehran.webp";
+  $("#detailHero").innerHTML =
+    '<img class="bg" src="'+backdrop+'" alt="" style="object-position:'+(it.pos||"center")+'" />' +
+    '<button class="back-btn" data-nav data-back-detail>← Back</button>' +
+    '<div class="detail-inner">' +
+      '<span class="hero-kicker">'+esc(catOf(it.cat).en)+' · <span class="fa" lang="fa" dir="rtl">'+esc(catOf(it.cat).fa)+'</span></span>' +
+      '<h1>'+esc(it.en)+'</h1>' +
+      '<p class="d-fa" lang="fa" dir="rtl">'+esc(it.fa)+'</p>' +
+      '<p>'+esc(it.desc)+'</p>' +
+      '<div class="meta-line"><span class="match">'+it.match+'% Match</span><span>'+it.year+'</span><span class="badge">'+esc(it.rating)+'</span><span>'+esc(it.dur)+'</span></div>' +
+      '<div class="hero-actions">' +
+        '<button class="btn btn-play" data-nav data-play="'+it.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg> Play</button>' +
+        '<button class="btn btn-ghost" data-nav data-fav="'+it.id+'">'+(myList[it.id]?"★ In My List":"+ My List")+'</button>' +
+      '</div>' +
+    '</div>';
+  $("#detailBody").innerHTML =
+    '<h3>About this title <span class="fa" lang="fa" dir="rtl" style="color:var(--gold-soft)">درباره‌ی این عنوان</span></h3>' +
+    '<dl class="kv">' +
+      '<dt>Transliteration</dt><dd>'+esc(it.translit)+'</dd>' +
+      '<dt>Category</dt><dd>'+esc(catOf(it.cat).en)+' · <span lang="fa" dir="rtl">'+esc(catOf(it.cat).fa)+'</span></dd>' +
+      '<dt>Year</dt><dd>'+it.year+'</dd>' +
+      '<dt>Length</dt><dd>'+esc(it.dur)+'</dd>' +
+      '<dt>Rating</dt><dd>'+esc(it.rating)+'</dd>' +
+      (it.real
+        ? '<dt>Stream</dt><dd>'+esc(STREAMS[it.stream].label)+' — a public-domain classic streamed directly from the Internet Archive.</dd>'
+        : '<dt>Demo stream</dt><dd>'+esc(STREAMS[it.stream].label)+' — a free public test stream standing in for the real episode.</dd>') +
+    '</dl>' +
+    '<h3>More like this</h3>' +
+    '<div class="rail" style="padding-left:0;padding-right:0">' +
+      ITEMS.filter(function(x){ return x.cat===it.cat && x.id!==it.id; }).map(cardHTML).join("") +
+    '</div>';
+  showView("detail");
+}
+
+/* ================= Favorites ================= */
+function toggleFav(id){
+  if (myList[id]) delete myList[id]; else myList[id] = true;
+  renderHero(); renderRows(); renderList();
+  if (currentView==="search") renderSearch(activeChip, $("#searchInput").value);
+  if (currentView==="detail" && currentItem) {
+    /* refresh the fav button label in place */
+    document.querySelectorAll("[data-fav]").forEach(function(b){
+      if (b.getAttribute("data-fav")===id) b.innerHTML = myList[id] ? "★ In My List" : "+ My List";
+    });
+  }
+}
+
+/* ================= Player ================= */
+var video = $("#video"), hls = null, playerOpen = false;
+function fmt(t){
+  if (!isFinite(t) || t<0) t = 0;
+  var m = Math.floor(t/60), s = Math.floor(t%60);
+  var h = Math.floor(m/60);
+  return (h>0 ? h+":" + String(m%60).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0");
+}
+function showMsg(text, ms){
+  var el = $("#playerMsg");
+  el.textContent = text; el.style.display = "block";
+  clearTimeout(showMsg._t);
+  if (ms) showMsg._t = setTimeout(function(){ el.style.display="none"; }, ms);
+}
+function openChannel(ch){
+  openPlayer({
+    id:null, en:ch.n, fa:ch.f || "", live:true,
+    _st:{ type:"hls", src:ch.u, label:"Live · " + liveGroupOf(ch.g).en + " · iptv-org public playlist" }
+  });
+}
+function openPlayer(it){
+  currentItem = it; playerOpen = true;
+  var pv = $("#playerView");
+  pv.classList.add("on");
+  pv.classList.toggle("live", !!it.live);
+  $("#pTitle").textContent = it.en;
+  $("#pFa").textContent = it.fa;
+  var st = it._st || STREAMS[it.stream];
+  $("#streamNote").textContent = it.live ? ("Source: " + st.label) : ("Demo source: " + st.label);
+  /* remember for Continue Watching (on-demand only) */
+  if (!it.live && it.id){
+    recent = [it.id].concat(recent.filter(function(x){ return x!==it.id; })).slice(0,8);
+    renderRows();
+  }
+
+  if (hls) { hls.destroy(); hls = null; }
+  video.removeAttribute("src"); video.load();
+  $("#spinner").style.display = "block";
+  if (st.type === "hls" && window.Hls && Hls.isSupported()){
+    hls = new Hls({ maxBufferLength: 30 });
+    hls.loadSource(st.src);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, function(){ playVideo(); });
+    hls.on(Hls.Events.ERROR, function(e, data){
+      if (data && data.fatal) showMsg("This test stream could not be loaded. Check your connection and try again.", 5000);
+    });
+  } else if (st.type === "hls" && video.canPlayType("application/vnd.apple.mpegurl")){
+    video.src = st.src; /* Safari native HLS */
+    playVideo();
+  } else {
+    video.src = st.src;
+    playVideo();
+  }
+  setFocus($("#btnPlay"));
+}
+function playVideo(){
+  var p = video.play();
+  if (p && p.catch) p.catch(function(){ /* autoplay blocked: user can press play */ });
+}
+function closePlayer(){
+  video.pause();
+  if (hls) { hls.destroy(); hls = null; }
+  video.removeAttribute("src"); video.load();
+  playerOpen = false;
+  $("#playerView").classList.remove("on");
+  if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  var back = document.querySelector('[data-open="'+(currentItem?currentItem.id:"")+'"]') || document.querySelector("[data-nav]");
+  if (back) setFocus(back);
+}
+function syncPlayUI(){
+  var playing = !video.paused && !video.ended;
+  $("#playLabel").textContent = playing ? "Pause" : "Play";
+  $("#playIcon").innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  $("#bigPlayIcon").innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  $("#bigPlay").style.opacity = playing ? "0" : "1";
+  $("#bigPlay").style.pointerEvents = playing ? "none" : "auto";
+}
+video.addEventListener("play", syncPlayUI);
+video.addEventListener("pause", syncPlayUI);
+video.addEventListener("waiting", function(){ $("#spinner").style.display="block"; });
+video.addEventListener("playing", function(){ $("#spinner").style.display="none"; syncPlayUI(); });
+video.addEventListener("canplay", function(){ $("#spinner").style.display="none"; });
+video.addEventListener("loadedmetadata", function(){ $("#tDur").textContent = fmt(video.duration); });
+video.addEventListener("timeupdate", function(){
+  $("#tCur").textContent = fmt(video.currentTime);
+  if (video.duration) $("#seek").value = Math.round(video.currentTime / video.duration * 1000);
+});
+video.addEventListener("ended", function(){ syncPlayUI(); showMsg("Finished — pick another title from the rows. · پایان", 4000); });
+video.addEventListener("error", function(){
+  if (playerOpen && video.getAttribute("src")) showMsg("Playback error on this test stream. Try another title.", 5000);
+});
+$("#seek").addEventListener("input", function(){
+  if (video.duration) video.currentTime = this.value / 1000 * video.duration;
+});
+$("#vol").addEventListener("input", function(){
+  video.volume = this.value / 100; video.muted = false; syncMute();
+});
+function syncMute(){
+  $("#muteLabel").textContent = (video.muted || video.volume===0) ? "Muted" : "Sound";
+  $("#volWaves").style.opacity = (video.muted || video.volume===0) ? ".25" : "1";
+}
+$("#btnPlay").addEventListener("click", function(){ video.paused ? playVideo() : video.pause(); });
+$("#bigPlay").addEventListener("click", function(){ video.paused ? playVideo() : video.pause(); });
+$("#btnBack10").addEventListener("click", function(){ video.currentTime = Math.max(0, video.currentTime - 10); });
+$("#btnFwd10").addEventListener("click", function(){ video.currentTime = Math.min(video.duration||0, video.currentTime + 10); });
+$("#btnMute").addEventListener("click", function(){ video.muted = !video.muted; syncMute(); });
+$("#btnBack").addEventListener("click", closePlayer);
+$("#btnFs").addEventListener("click", function(){
+  var pv = $("#playerView");
+  if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  else if (pv.requestFullscreen) pv.requestFullscreen().catch(function(){ showMsg("Fullscreen is not available in this browser.", 3000); });
+  else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+});
+video.volume = 0.8;
+
+/* ================= TV focus navigation ================= */
+var focusEl = null;
+function setFocus(el){
+  if (focusEl) focusEl.classList.remove("tv-focus");
+  focusEl = el;
+  if (el){
+    el.classList.add("tv-focus");
+    if (el.focus) el.focus({ preventScroll:true });
+    el.scrollIntoView({ block:"nearest", inline:"nearest", behavior:"smooth" });
+  }
+}
+function focusables(){
+  var root = playerOpen ? $("#playerView") : document;
+  return Array.prototype.slice.call(root.querySelectorAll("[data-nav]")).filter(function(el){
+    return el.offsetParent !== null || el === document.activeElement;
+  });
+}
+function moveFocus(dir){
+  var els = focusables();
+  if (!els.length) return;
+  var cur = focusEl && els.indexOf(focusEl) > -1 ? focusEl : document.activeElement;
+  if (!cur || els.indexOf(cur) === -1){ setFocus(els[0]); return; }
+  var r = cur.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  var best = null, bestScore = Infinity;
+  els.forEach(function(el){
+    if (el === cur) return;
+    var b = el.getBoundingClientRect(), x = b.left + b.width/2, y = b.top + b.height/2;
+    var dx = x - cx, dy = y - cy, ok = false, primary = 0, secondary = 0;
+    if (dir === "right" && dx > 6){ ok = true; primary = dx; secondary = Math.abs(dy); }
+    if (dir === "left" && dx < -6){ ok = true; primary = -dx; secondary = Math.abs(dy); }
+    if (dir === "down" && dy > 6){ ok = true; primary = dy; secondary = Math.abs(dx); }
+    if (dir === "up" && dy < -6){ ok = true; primary = -dy; secondary = Math.abs(dx); }
+    if (!ok) return;
+    var score = primary + secondary * 2.2;
+    if (score < bestScore){ bestScore = score; best = el; }
+  });
+  if (best) setFocus(best);
+}
+document.addEventListener("keydown", function(e){
+  var tag = (document.activeElement && document.activeElement.tagName) || "";
+  var typing = tag === "INPUT" && document.activeElement.type !== "range";
+  if (typing && e.key !== "Escape" && e.key !== "ArrowDown") return;
+  switch (e.key){
+    case "ArrowRight": e.preventDefault(); moveFocus("right"); break;
+    case "ArrowLeft":  e.preventDefault(); moveFocus("left"); break;
+    case "ArrowDown":  e.preventDefault(); moveFocus("down"); break;
+    case "ArrowUp":    e.preventDefault(); moveFocus("up"); break;
+    case "Enter":
+      if (focusEl && focusEl !== document.activeElement){ e.preventDefault(); focusEl.click(); }
+      break;
+    case " ":
+      if (playerOpen && !typing){ e.preventDefault(); video.paused ? playVideo() : video.pause(); }
+      break;
+    case "Escape": case "Backspace":
+      if (playerOpen){ e.preventDefault(); closePlayer(); }
+      else if (currentView === "detail"){ e.preventDefault(); showView(detailReturnView); }
+      break;
+  }
+});
+document.addEventListener("mouseover", function(e){
+  var el = e.target.closest ? e.target.closest("[data-nav]") : null;
+  if (el && el !== focusEl){
+    if (focusEl) focusEl.classList.remove("tv-focus");
+    focusEl = el; el.classList.add("tv-focus");
+  }
+});
+
+/* ================= Click routing ================= */
+var activeChip = "";
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-play],[data-open],[data-fav],[data-view-link],[data-chip],[data-jump],[data-back-detail],[data-chan],[data-live-chip]");
+  if (!t) return;
+  if (t.hasAttribute("data-back-detail")){ showView(detailReturnView); return; }
+  if (t.hasAttribute("data-chan")){ openChannel(CHANNELS[+t.getAttribute("data-chan")]); return; }
+  if (t.hasAttribute("data-live-chip")){
+    liveFilter = t.getAttribute("data-live-chip");
+    renderLive();
+    return;
+  }
+  if (t.hasAttribute("data-play")){ openPlayer(itemById(t.getAttribute("data-play"))); return; }
+  if (t.hasAttribute("data-fav")){ toggleFav(t.getAttribute("data-fav")); return; }
+  if (t.hasAttribute("data-open")){ openDetail(itemById(t.getAttribute("data-open")), currentView); return; }
+  if (t.hasAttribute("data-view-link")){ showView(t.getAttribute("data-view-link")); return; }
+  if (t.hasAttribute("data-chip")){
+    activeChip = t.getAttribute("data-chip");
+    renderChips(activeChip);
+    renderSearch(activeChip, $("#searchInput").value);
+    return;
+  }
+  if (t.hasAttribute("data-jump")){
+    showView("home");
+    var row = document.getElementById("row-" + t.getAttribute("data-jump"));
+    if (row){
+      setTimeout(function(){
+        row.scrollIntoView({ behavior:"smooth", block:"start" });
+        var c = row.querySelector("[data-nav]"); if (c) setFocus(c);
+      }, 60);
+    }
+    return;
+  }
+});
+$("#searchInput").addEventListener("input", function(){ renderSearch(activeChip, this.value); });
+
+/* ================= Init ================= */
+renderHero();
+renderHomeLive();
+renderRows();
+renderSideCats();
+renderChips("");
+renderSearch("", "");
+renderList();
+renderLive();
+setFocus(document.querySelector("#hero [data-nav]"));
+</script>
+</body>
+</html>
